@@ -86,6 +86,9 @@ class UnstructuredLaunchDetector : Detector(), SourceCodeScanner {
         node: UCallExpression,
         method: com.intellij.psi.PsiMethod,
     ) {
+        // Same name, different API (e.g. ActivityResultLauncher.launch(input))
+        if (!isKotlinxCoroutinesBuilder(method)) return
+
         // Skip if already caught by other detectors
         if (CoroutineLintUtils.isGlobalScopeCall(node)) return
         if (CoroutineLintUtils.isInlineCoroutineScopeCreation(node)) return
@@ -109,6 +112,15 @@ class UnstructuredLaunchDetector : Detector(), SourceCodeScanner {
         } else {
             context.report(ISSUE, node, context.getLocation(node), message)
         }
+    }
+
+    /**
+     * Checks if the resolved method is declared in the `kotlinx.coroutines` package.
+     * Top-level builders are seen as members of a file facade class in that package.
+     */
+    private fun isKotlinxCoroutinesBuilder(method: com.intellij.psi.PsiMethod): Boolean {
+        val owner = method.containingClass?.qualifiedName ?: return false
+        return owner.substringBeforeLast('.', "") == "kotlinx.coroutines"
     }
 
     /**

@@ -104,4 +104,92 @@ class UnstructuredLaunchInspectionFixtureTest : InspectionFixtureTestCase() {
             ),
         )
     }
+
+    fun `test ignores ActivityResultLauncher launch but reports resolved coroutine builders`() {
+        myFixture.addFileToProject(
+            "kotlinx/coroutines/Builders.kt",
+            """
+            package kotlinx.coroutines
+
+            interface CoroutineScope
+            fun CoroutineScope.launch(block: () -> Unit) {}
+            fun <T> CoroutineScope.async(block: () -> T) {}
+            """.trimIndent(),
+        )
+        myFixture.addFileToProject(
+            "androidx/activity/result/ActivityResultLauncher.kt",
+            """
+            package androidx.activity.result
+
+            abstract class ActivityResultLauncher<I> {
+                open fun launch(input: I) {}
+            }
+            """.trimIndent(),
+        )
+        myFixture.addFileToProject(
+            "androidx/activity/compose/ActivityResultRegistry.kt",
+            """
+            package androidx.activity.compose
+
+            import androidx.activity.result.ActivityResultLauncher
+
+            class ManagedActivityResultLauncher<I, O> : ActivityResultLauncher<I>()
+            fun <I, O> rememberLauncherForActivityResult(
+                onResult: (O) -> Unit,
+            ): ManagedActivityResultLauncher<I, O> = TODO()
+            """.trimIndent(),
+        )
+
+        val found =
+            highlights(
+                UnstructuredLaunchInspection(),
+                """
+                import androidx.activity.compose.rememberLauncherForActivityResult
+                import kotlinx.coroutines.*
+
+                fun requestPermission(scope: CoroutineScope) {
+                    val launcher = rememberLauncherForActivityResult<String, Boolean> { }
+                    launcher.launch("android.permission.POST_NOTIFICATIONS")
+                    scope.launch { }
+                    scope.async { "reported" }
+                }
+                """.trimIndent(),
+            )
+
+        assertEquals(
+            listOf("scope.launch", "scope.async"),
+            found.map { highlight ->
+                val line = myFixture.file.text.lines()[myFixture.editor.document.getLineNumber(highlight.startOffset)]
+                line.trim().substringBefore(" {")
+            },
+        )
+    }
+
+    fun `test ignores Java launcher method`() {
+        myFixture.addFileToProject(
+            "androidx/activity/result/ActivityResultLauncher.java",
+            """
+            package androidx.activity.result;
+
+            public abstract class ActivityResultLauncher<I> {
+                public void launch(I input) {}
+            }
+            """.trimIndent(),
+        )
+
+        val found =
+            highlights(
+                UnstructuredLaunchInspection(),
+                """
+                import androidx.activity.result.ActivityResultLauncher
+                import kotlinx.coroutines.*
+
+                fun request(launcher: ActivityResultLauncher<String>) {
+                    launcher.launch("android.permission.POST_NOTIFICATIONS")
+                }
+                """.trimIndent(),
+            )
+
+        assertEquals(0, found.size)
+    }
 }

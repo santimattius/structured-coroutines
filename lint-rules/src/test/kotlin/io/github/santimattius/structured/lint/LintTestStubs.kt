@@ -95,6 +95,22 @@ object LintTestStubs {
         fun rememberCoroutineScope(): CoroutineScope = error("stub")
     """.trimIndent()
 
+    val androidxActivityResult = """
+        package androidx.activity.result
+        abstract class ActivityResultLauncher<I> {
+            open fun launch(input: I) {}
+        }
+    """.trimIndent()
+
+    val androidxActivityCompose = """
+        package androidx.activity.compose
+        import androidx.activity.result.ActivityResultLauncher
+        class ManagedActivityResultLauncher<I, O> : ActivityResultLauncher<I>()
+        fun <I, O> rememberLauncherForActivityResult(
+            onResult: (O) -> Unit,
+        ): ManagedActivityResultLauncher<I, O> = error("stub")
+    """.trimIndent()
+
     /** Composable stubs + Flow.collectAsState extensions for Compose ([COMPOSE_001]) tests */
     val androidxComposeRuntimeCollect = """
         package androidx.compose.runtime
