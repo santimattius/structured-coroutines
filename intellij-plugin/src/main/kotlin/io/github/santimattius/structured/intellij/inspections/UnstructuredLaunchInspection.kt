@@ -10,6 +10,7 @@
 package io.github.santimattius.structured.intellij.inspections
 
 import com.intellij.codeInspection.ProblemsHolder
+import com.intellij.psi.PsiMethod
 import io.github.santimattius.structured.intellij.StructuredCoroutinesBundle
 import io.github.santimattius.structured.intellij.inspections.base.CoroutineInspectionBase
 import io.github.santimattius.structured.intellij.quickfixes.ReplaceGlobalScopeQuickFix
@@ -18,6 +19,7 @@ import io.github.santimattius.structured.intellij.utils.CoroutinePsiUtils
 import io.github.santimattius.structured.intellij.utils.ScopeAnalyzer
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
+import org.jetbrains.kotlin.psi.KtNamedDeclaration
 import org.jetbrains.kotlin.psi.KtVisitorVoid
 
 /**
@@ -33,6 +35,8 @@ import org.jetbrains.kotlin.psi.KtVisitorVoid
  *     someScope.launch { ... }  // Unknown scope lifecycle
  * }
  * ```
+ *
+ * Calls resolved to a `launch`/`async` outside `kotlinx.coroutines` are ignored.
  *
  * Recommended alternatives:
  * - Use viewModelScope in ViewModel
@@ -87,7 +91,8 @@ class UnstructuredLaunchInspection : CoroutineInspectionBase() {
                 }
 
                 // Report unstructured launch only if there's a receiver that's not recognized
-                if (parent != null) {
+                // Resolve last: it is the most expensive check
+                if (parent != null && !resolvesOutsideCoroutines(expression)) {
                     holder.registerProblem(
                         expression,
                         StructuredCoroutinesBundle.message("error.unstructured.launch"),
@@ -96,6 +101,21 @@ class UnstructuredLaunchInspection : CoroutineInspectionBase() {
                 }
             }
         }
+    }
+
+    /**
+     * True only when the callee resolves to a declaration that is not in `kotlinx.coroutines`
+     * (e.g. `ActivityResultLauncher.launch(input)`). An unresolved callee returns false, so
+     * the name-based detection still applies while dependencies are missing or broken.
+     */
+    private fun resolvesOutsideCoroutines(expression: KtCallExpression): Boolean {
+        val declaration = expression.calleeExpression?.references?.firstOrNull()?.resolve() ?: return false
+        val owner = when (declaration) {
+            is KtNamedDeclaration -> declaration.fqName?.parent()?.asString()
+            is PsiMethod -> declaration.containingClass?.qualifiedName?.substringBeforeLast('.', "")
+            else -> null
+        }
+        return owner != "kotlinx.coroutines"
     }
 
     private fun isInsideStructuredBuilder(expression: KtCallExpression): Boolean {

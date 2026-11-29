@@ -44,6 +44,36 @@ class UnstructuredLaunchDetectorTest {
     // ── False positive guards ───────────────────────────────────────────────
 
     @Test
+    fun `does not flag ActivityResultLauncher launch`() {
+        val code = """
+            package test
+
+            import androidx.activity.compose.rememberLauncherForActivityResult
+            import kotlinx.coroutines.*
+
+            fun requestPermission(scope: CoroutineScope) {
+                val launcher = rememberLauncherForActivityResult<String, Boolean> { }
+                launcher.launch("android.permission.POST_NOTIFICATIONS")
+                scope.launch { println("reported") }
+                scope.async { "reported" }
+            }
+        """.trimIndent()
+
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.coroutinesOnly().toTypedArray(),
+                TestFiles.kotlin(LintTestStubs.androidxActivityResult).indented(),
+                TestFiles.kotlin(LintTestStubs.androidxActivityCompose).indented(),
+                TestFiles.kotlin(code).indented()
+            )
+            .issues(UnstructuredLaunchDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            // Only the two real coroutine builders; the launcher call is not one.
+            .expectErrorCount(2)
+    }
+
+    @Test
     fun `does not flag viewModelScope launch`() {
         val code = """
             package test
