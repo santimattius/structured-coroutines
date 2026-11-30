@@ -1,0 +1,34 @@
+# Non-coroutine API False Positives
+Reproduce and correct the three reviewed name-only coroutine rule findings.
+Branch: `fix/non-coroutine-api-false-positives`. No publishing, PR creation, or version bump authorized.
+
+## Specs
+1. S1 — User approval: "bien reproduscamos los falso positivo y corrijamos". Applies to the reviewed `AsyncWithoutAwait` false positive in IntelliJ, Lint and compiler: application APIs named `async` must not be treated as coroutine builders. Reproduce with regression tests before fixing; preserve real-coroutine diagnostics and await analysis.
+2. S2 — Same approval: "bien reproduscamos los falso positivo y corrijamos". Applies to the reviewed `LifecycleAwareScope` and `ViewModelScopeLeak` Lint findings: application APIs named `CoroutineScope`, `launch`, or `async` must not be mistaken for kotlinx.coroutines factories/builders. Reproduce confirmed cases before fixing; preserve real-coroutine diagnostics.
+
+## Tasks
+- T1 [S1] done — route: bounded async writer, parent RED/GREEN and module suites; S1 PASS; commit: `0085d8a`.
+- T2 [S2] done — route: bounded Android Lint writer, parent RED/GREEN and module suite; S2 PASS; commit: `08973e1`.
+- T3 [S1,S2] done — route: repository-local integration cleanup/changelog, parent checks and work-unit commits; PASS; commit: branch HEAD, `docs(odd): record coroutine API identity verification` (this tracking record).
+
+## Log
+- L1 Original request: "vamos a continuar con los pendientes"
+- L2 User selected "Falsos positivos en otras reglas (recomendado)": "Revisar LifecycleAwareScope, ViewModelScopeLeak y AsyncWithoutAwait para detectar llamadas que no son coroutines."
+- L3 User implementation approval verbatim: "bien reproduscamos los falso positivo y corrijamos"
+- L4 Read-only exploration found missing callee-identity checks in the three platforms for AsyncWithoutAwait and in the two Lint rules. Counterexamples are static only; executable reproduction remains required. Nested receiver builder cases depend on UAST and remain hypotheses.
+- L5 Base commit 2ba84d5; preexisting untracked .worktrees/, intellij-plugin/.gradle/, intellij-plugin/.intellijPlatform/, sample-severity/.kotlin/ must remain untouched. Scope excludes shared helper refactors, PSI read-action incident and release/version changes. Work units will be committed locally; no push or PR.
+- L6 User explicitly authorized writes to `/Users/santiago/.m2/repository` for existing compiler functional tests via the exact Maven Local authorization choice. Parent owns centralized Gradle workflow `6bb0e5f535011e8325e944498a1cec4d`; workers do not execute Gradle. Phase-one writers add regression tests only; production fixes wait for observed RED.
+- L7 RED run0001 exit1: IntelliJ 2 tests, 1 failure. Mixed fixture expected only genuine unawaited coroutine; actual additionally reported both app async overloads. Unresolved-call preservation passed. Narrow IntelliJ fix written, awaiting GREEN.
+- L8 RED run0002 exit1: Lint async16 tests/1 failure, lifecycle5/2, ViewModel4/2. Application async overloads falsely report2; app CoroutineScope factory falsely reports1 per Android rule; nested app launch/async falsely report2 per Android rule. All genuine coroutine controls passed. Lint fixes authorized and in progress. Compiler RED run0003 exit1:1 test/1 failure, expected SCOPE_002 lines{12},actual{10,11,12}; app overloads account for extra diagnostics.
+- L9 Narrow fixes written in five rule sources, no shared helpers changed. Integration worker could not read its external Gradle skill due a path-policy block and returned workflow ownership without running anything. Parent resumed known standalone wrapper checks; worker continuation handles repository-local formatter cleanup and changelog only.
+- L10 GREEN run0004 exit0: IntelliJ async regression2 tests and compiler regression1 test pass. Full IntelliJ/compiler suites run0005 exit0: IntelliJ93 tests,compiler127 tests; zero failures/errors/skips. Lint focused GREEN run0006 exit0:25 tests. Full Lint suite run0007 exit0:120 tests, zero failures/errors/skips. Total340 tests PASS. Active LSP probe of5 source files produced196 findings from known Kotlin2.1 vs2.4 metadata incompatibility; no clean LSP claim. Gradle compilation/tests remain usable. No dependency/config changes to work around LSP.
+- L11 Restored unrelated formatter churn (including autoformat triggered again by LSP), preserving guards; final Lint suite covers the cleaned source. `git diff --check` PASS. Workflow finish succeeded and removed only wrapper-owned logs. Existing Gradle warnings mention disabled nonhost native targets and runtime Android host tests; requested module suites had no skipped tests. K1/live IDE validation was not part of executed checks.
+- L12 Risk: none. Five changed production paths implement only the named, requested rules. No shared options, parsers, helpers, contracts, configuration, dependencies or concurrency code changed; no differential check or independent high-risk verifier required.
+- L13 Wrapper question0001: "RED: does IntelliJ reject the new async homonym regression while preserving real and unresolved async diagnostics?" Answer: reproduced false positives; exit1,2 tests/1 expected regression failure; unresolved control PASS.
+- L14 Wrapper question0002: "RED: do Lint async and Android scope identity regressions reproduce false positives, with real coroutine controls intact?" Answer: reproduced all5 regression failures,25 tests total; genuine coroutine controls PASS; exit1.
+- L15 Wrapper question0003: "RED: does the compiler async identity regression report application methods in addition to the genuine unawaited coroutine?" Answer: yes, diagnostic lines{10,11,12} vs expected{12}; exit1.
+- L16 Wrapper question0004: "GREEN: do IntelliJ and compiler async identity regressions now pass while real unawaited and unresolved controls remain detected?" Answer: yes,3 tests PASS; exit0.
+- L17 Wrapper question0005: "Do the full IntelliJ and compiler module suites pass with async identity filtering and existing diagnostics preserved?" Answer: yes,93+127 tests PASS, zero skips; exit0.
+- L18 Wrapper question0006: "GREEN: do all Lint API homonym regressions pass while genuine coroutine factories and builders still report?" Answer: yes,25 tests PASS; exit0.
+- L19 Wrapper question0007: "Does the full Android Lint module suite pass after all API identity fixes and formatting-only cleanup?" Answer: yes,120 tests PASS, zero skips; exit0.
+- L20 Local code commits: `0085d8a` async,126 additions/1 deletion; `08973e1` Android,238 additions/1 deletion. Tests and unit-specific changelog bullets accompany behavior. Final tracking-only slice records all evidence; no push, PR, version bump or release. Next optional step is review/PR preparation, requiring user authorization.
