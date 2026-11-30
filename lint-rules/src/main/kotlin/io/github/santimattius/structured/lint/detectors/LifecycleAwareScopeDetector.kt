@@ -91,6 +91,8 @@ class LifecycleAwareScopeDetector : Detector(), SourceCodeScanner {
         node: UCallExpression,
         method: com.intellij.psi.PsiMethod
     ) {
+        if (!isKotlinxCoroutinesMethod(method)) return
+
         // Check if lifecycleScope is used outside of a LifecycleOwner
         if (isLifecycleScopeUsedOutsideLifecycleOwner(context, node)) {
             context.report(
@@ -112,6 +114,11 @@ class LifecycleAwareScopeDetector : Detector(), SourceCodeScanner {
         }
     }
     
+    private fun isKotlinxCoroutinesMethod(method: com.intellij.psi.PsiMethod?): Boolean {
+        val owner = method?.containingClass?.qualifiedName ?: return false
+        return owner.substringBeforeLast('.', "") == "kotlinx.coroutines"
+    }
+
     /**
      * Checks if lifecycleScope is used outside of a LifecycleOwner component.
      */
@@ -192,7 +199,9 @@ class LifecycleAwareScopeDetector : Detector(), SourceCodeScanner {
                         val initializer = variable.uastInitializer as? UCallExpression
                             ?: return super.visitVariable(variable)
 
-                        if (initializer.methodName == "CoroutineScope") {
+                        if (initializer.methodName == "CoroutineScope" &&
+                            isKotlinxCoroutinesMethod(initializer.resolve())
+                        ) {
                             context.report(
                                 ISSUE,
                                 variable.sourcePsi,

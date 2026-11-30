@@ -64,6 +64,92 @@ class LifecycleAwareScopeDetectorTest {
     }
 
     @Test
+    fun appCoroutineScopeFactoryIsNotReportedInLifecycleOwner() {
+        val code =
+            """
+            package test
+
+            import androidx.lifecycle.LifecycleOwner
+
+            fun CoroutineScope(value: Int): Int = value
+
+            class MainActivity : LifecycleOwner() {
+                private val result = CoroutineScope(1)
+            }
+            """.trimIndent()
+
+        TestLintTask
+            .lint()
+            .files(
+                *LintTestStubs.all().toTypedArray(),
+                TestFiles.kotlin(code).indented(),
+            ).issues(LifecycleAwareScopeDetector.ISSUE)
+            .allowMissingSdk()
+            .skipTestModes(TestMode.PARENTHESIZED)
+            .run()
+            .expectClean()
+    }
+
+    @Test
+    fun appNestedReceiverBuildersAreNotReportedInLifecycleOwner() {
+        val code =
+            """
+            package test
+
+            import androidx.lifecycle.LifecycleOwner
+
+            class Runner {
+                fun launch(block: () -> Unit) = block()
+                fun async(block: () -> Int): Int = block()
+            }
+            class Holder(val runner: Runner)
+            class MainActivity(private val holder: Holder) : LifecycleOwner() {
+                fun start() {
+                    holder.runner.launch { }
+                    holder.runner.async { 1 }
+                }
+            }
+            """.trimIndent()
+
+        TestLintTask
+            .lint()
+            .files(*LintTestStubs.all().toTypedArray(), TestFiles.kotlin(code).indented())
+            .issues(LifecycleAwareScopeDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectClean()
+    }
+
+    @Test
+    fun coroutineNestedReceiverBuildersAreReportedInLifecycleOwner() {
+        val code =
+            """
+            package test
+
+            import androidx.lifecycle.LifecycleOwner
+            import kotlinx.coroutines.CoroutineScope
+            import kotlinx.coroutines.launch
+            import kotlinx.coroutines.async
+
+            class Holder(val scope: CoroutineScope)
+            class MainActivity(private val holder: Holder) : LifecycleOwner() {
+                fun start() {
+                    holder.scope.launch { }
+                    holder.scope.async { 1 }
+                }
+            }
+            """.trimIndent()
+
+        TestLintTask
+            .lint()
+            .files(*LintTestStubs.all().toTypedArray(), TestFiles.kotlin(code).indented())
+            .issues(LifecycleAwareScopeDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectErrorCount(2)
+    }
+
+    @Test
     fun `does not report a field initialized from lifecycleScope itself`() {
         val code = """
             package test

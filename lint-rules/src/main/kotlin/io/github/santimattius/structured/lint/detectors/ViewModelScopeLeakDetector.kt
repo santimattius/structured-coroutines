@@ -93,6 +93,8 @@ class ViewModelScopeLeakDetector : Detector(), SourceCodeScanner {
         node: UCallExpression,
         method: com.intellij.psi.PsiMethod
     ) {
+        if (!isKotlinxCoroutinesMethod(method)) return
+
         // Check for CoroutineScope constructor call in ViewModel
         if (node.methodName == "CoroutineScope" && AndroidLintUtils.isInViewModel(context, node)) {
             // Check if this is a variable initialization
@@ -143,6 +145,11 @@ class ViewModelScopeLeakDetector : Detector(), SourceCodeScanner {
         }
     }
     
+    private fun isKotlinxCoroutinesMethod(method: com.intellij.psi.PsiMethod): Boolean {
+        val owner = method.containingClass?.qualifiedName ?: return false
+        return owner.substringBeforeLast('.', "") == "kotlinx.coroutines"
+    }
+
     /**
      * Checks if a custom CoroutineScope is being used in a ViewModel.
      */
