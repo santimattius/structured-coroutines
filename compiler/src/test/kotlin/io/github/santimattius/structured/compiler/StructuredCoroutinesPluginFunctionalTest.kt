@@ -1340,6 +1340,36 @@ class StructuredCoroutinesPluginFunctionalTest {
     // ============================================================================
 
     @Test
+    fun `application async is ignored while coroutine async remains checked`() {
+        val sourceCode =
+            """
+            import kotlinx.coroutines.*
+            import io.github.santimattius.structured.annotations.StructuredScope
+
+            class Api {
+                fun async(): Int = 1
+                fun async(block: () -> Int): Int = block()
+            }
+
+            suspend fun test(api: Api, @StructuredScope scope: CoroutineScope) {
+                val first = api.async()
+                val second = api.async { 2 }
+                val unused = scope.async { 3 }
+                val consumed = scope.async { 4 }
+                consumed.await()
+            }
+            """.trimIndent()
+
+        val output = runBuild(createTestProject(sourceCode), expectSuccess = false)
+        val reportedLines =
+            Regex("""Test\.kt:(\d+):\d+ \[SCOPE_002]""")
+                .findAll(output)
+                .map { it.groupValues[1].toInt() }
+                .toSet()
+        assertEquals(setOf(12), reportedLines, "Expected only the unawaited coroutine async:\n$output")
+    }
+
+    @Test
     fun `Deferred awaited in any statement position does not report UNUSED_DEFERRED`() {
         // Each function used to be a false positive: the await lookup only descended into
         // statements that were themselves calls or blocks, and compared variables by name.

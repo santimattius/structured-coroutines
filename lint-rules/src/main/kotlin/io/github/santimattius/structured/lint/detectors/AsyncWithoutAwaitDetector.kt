@@ -94,6 +94,9 @@ class AsyncWithoutAwaitDetector : Detector(), SourceCodeScanner {
         method: com.intellij.psi.PsiMethod
     ) {
         if (node.methodName != ASYNC_NAME) return
+        // Kotlin top-level builders resolve to a file facade in kotlinx.coroutines.
+        val owner = method.containingClass?.qualifiedName ?: return
+        if (owner.substringBeforeLast('.', "") != "kotlinx.coroutines") return
         
         // Find the containing function/block
         val containingBlock = findContainingBlock(node) ?: return

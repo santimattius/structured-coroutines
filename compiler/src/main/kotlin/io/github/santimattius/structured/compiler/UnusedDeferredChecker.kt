@@ -99,6 +99,8 @@ class UnusedDeferredChecker(
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirFunctionCall) {
         if (expression.calleeReference.name != ASYNC_NAME) return
+        val callableId = expression.calleeReference.toResolvedCallableSymbol()?.callableId ?: return
+        if (callableId.packageName.asString() != "kotlinx.coroutines") return
 
         val containingBlock = findContainingBlock(expression, context) ?: return
         val deferred = findAssignedVariable(expression, containingBlock) ?: return
