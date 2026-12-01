@@ -38,6 +38,23 @@ class AsyncWithoutAwaitDetectorTest {
     }
 
     @Test
+    fun `ignores resolved application async methods`() {
+        lint(
+            """
+            class Api {
+                fun async(): Int = 1
+                fun async(block: () -> Int): Int = block()
+            }
+
+            fun test(api: Api) {
+                val first = api.async()
+                val second = api.async { 2 }
+            }
+            """,
+        ).expectClean()
+    }
+
+    @Test
     fun `reports async whose result is never used`() {
         lint(
             """

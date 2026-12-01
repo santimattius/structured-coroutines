@@ -10,6 +10,7 @@
 package io.github.santimattius.structured.intellij.inspections
 
 import com.intellij.codeInspection.ProblemsHolder
+import com.intellij.psi.PsiMethod
 import io.github.santimattius.structured.intellij.StructuredCoroutinesBundle
 import io.github.santimattius.structured.intellij.inspections.base.CoroutineInspectionBase
 import io.github.santimattius.structured.intellij.quickfixes.AddAwaitQuickFix
@@ -18,6 +19,7 @@ import io.github.santimattius.structured.intellij.utils.CoroutinesImportFilter
 import io.github.santimattius.structured.intellij.utils.ScopeAnalyzer
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
+import org.jetbrains.kotlin.psi.KtNamedDeclaration
 import org.jetbrains.kotlin.psi.KtVisitorVoid
 
 /**
@@ -59,7 +61,7 @@ class AsyncWithoutAwaitInspection : CoroutineInspectionBase() {
                 if (calleeName != "async") return
 
                 // Check if the Deferred is awaited
-                if (!ScopeAnalyzer.isDeferredAwaited(expression)) {
+                if (!ScopeAnalyzer.isDeferredAwaited(expression) && !resolvesOutsideCoroutines(expression)) {
                     val parent = expression.parent as? KtDotQualifiedExpression
                     val elementToHighlight = parent ?: expression
 
@@ -72,5 +74,15 @@ class AsyncWithoutAwaitInspection : CoroutineInspectionBase() {
                 }
             }
         }
+    }
+
+    private fun resolvesOutsideCoroutines(expression: KtCallExpression): Boolean {
+        val declaration = expression.calleeExpression?.references?.firstOrNull()?.resolve() ?: return false
+        val owner = when (declaration) {
+            is KtNamedDeclaration -> declaration.fqName?.parent()?.asString()
+            is PsiMethod -> declaration.containingClass?.qualifiedName?.substringBeforeLast('.', "")
+            else -> null
+        } ?: return false
+        return owner != "kotlinx.coroutines"
     }
 }
