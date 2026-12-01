@@ -87,6 +87,7 @@ intellijPlatform {
             <p><b>v1.2.3</b></p>
             <ul>
                 <li><b>SCOPE_003 false-positive fix</b> — Recognizes <code>rememberCoroutineScope()</code> captured by local functions while preserving shadowing behavior.</li>
+                <li><b>SCOPE_003 false-positive fix</b> — No longer reports <code>launch</code>/<code>async</code> calls that resolve outside <code>kotlinx.coroutines</code>, such as <code>ActivityResultLauncher.launch(input)</code>.</li>
             </ul>
             <p><b>v1.2.2</b></p>
             <ul>
