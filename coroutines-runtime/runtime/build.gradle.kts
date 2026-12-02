@@ -106,6 +106,16 @@ mavenPublishing {
         artifactId = "structured-coroutines-runtime",
         version = project.version.toString()
     )
+
+    // The Dokka plugin is applied here only for the GitHub Pages API reference. Without an explicit
+    // choice, the publish plugin attaches the full Dokka HTML (~1.3 MB) as the javadoc jar of every
+    // target (~18), which made this module ~94% of the bytes published per release.
+    configure(
+        com.vanniktech.maven.publish.KotlinMultiplatform(
+            javadocJar = com.vanniktech.maven.publish.JavadocJar.Empty(),
+            sourcesJar = true,
+        )
+    )
 }
 
 // API reference (published to GitHub Pages by .github/workflows/docs-api.yml).
