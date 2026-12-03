@@ -7,7 +7,7 @@ when the test fails).
 
 ```kotlin
 dependencies {
-    testImplementation("io.github.santimattius:structured-coroutines-runtime-test-junit4:0.1.1")
+    testImplementation("io.github.santimattius:structured-coroutines-runtime-test-junit4:0.2.0")
 }
 ```
 
