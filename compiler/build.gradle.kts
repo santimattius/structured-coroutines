@@ -65,6 +65,13 @@ val forwardCompatTest by tasks.registering {
 tasks.test {
     useJUnitPlatform()
 
+    // Show the inner GradleRunner build output when a functional test fails (otherwise CI only
+    // prints "UnexpectedBuildFailure" with no cause).
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+
     // Publish to Maven Local so functional tests can resolve the plugin via mavenLocal()
     dependsOn(
         ":gradle-plugin:publishToMavenLocal",
