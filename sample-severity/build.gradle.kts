@@ -4,10 +4,11 @@ plugins {
 }
 
 val structuredCoroutinesVersion: String by project
+val annotationsVersion: String by project
 val coroutinesVersion: String by project
 
 dependencies {
-    implementation("io.github.santimattius:structured-coroutines-annotations:$structuredCoroutinesVersion")
+    implementation("io.github.santimattius:structured-coroutines-annotations:$annotationsVersion")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutinesVersion")
 }
 

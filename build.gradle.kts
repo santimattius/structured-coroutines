@@ -125,11 +125,18 @@ tasks.register<Exec>("checkSkillRefs") {
 // excluded: it applies raw `maven-publish` with a hand-built MavenPublication (lint-JAR
 // packaging), so it has no publishToMavenCentral task. It is published independently via
 // .github/workflows/publish-lint-rules.yml.
+// :annotations has its own release train (ANNOTATIONS_VERSION, annotations-v<version> tag) so that
+// toolkit releases do not re-upload its ~19 multiplatform publications every time.
+tasks.register("publishAnnotationsToMavenCentral") {
+    group = "publishing"
+    description = "Publishes ANNOTATIONS_VERSION annotations artifacts to Maven Central"
+    dependsOn(":annotations:publishToMavenCentral")
+}
+
 tasks.register("publishToMavenCentral") {
     group = "publishing"
     description = "Publishes PROJECT_VERSION toolkit artifacts to Maven Central"
     dependsOn(
-        ":annotations:publishToMavenCentral",
         ":compiler:publishToMavenCentral",
         ":detekt-rules:publishToMavenCentral",
         ":gradle-plugin:publishToMavenCentral",

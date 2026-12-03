@@ -73,6 +73,10 @@ tasks.test {
     )
 
     systemProperty("structuredCoroutines.version", project.version.toString())
+    systemProperty(
+        "structuredCoroutines.annotationsVersion",
+        project.findProperty("ANNOTATIONS_VERSION")?.toString() ?: project.version.toString(),
+    )
     systemProperty("structuredCoroutines.rootDir", project.rootProject.projectDir.absolutePath)
     systemProperty("kotlinVersion", libs.versions.kotlin.get())
     systemProperty("coroutinesVersion", libs.versions.kotlinx.coroutines.get())

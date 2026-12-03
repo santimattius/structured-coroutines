@@ -129,6 +129,12 @@ always share `RUNTIME_VERSION` and are released only from a
 version in `gradle.properties` before it runs publication, so published Maven Central
 coordinates cannot be selected by a mismatched tag.
 
+Annotations (`structured-coroutines-annotations`) also have their own train, `ANNOTATIONS_VERSION`,
+released from an `annotations-v<ANNOTATIONS_VERSION>` tag (`./gradlew publishAnnotationsToMavenCentral`).
+Toolkit releases no longer re-upload them, which keeps each release under Maven Central's file-count
+limit. Bump `ANNOTATIONS_VERSION` only when the annotations change, and keep `sample-severity`'s
+`annotationsVersion` in sync.
+
 Release the runtime family with `gh release create runtime-v<RUNTIME_VERSION> --prerelease`
 (alphas use a `-ALPHAnn` suffix). Maven Central versions are immutable, so verify with
 `./gradlew publishRuntimeToMavenCentral --dry-run` first.

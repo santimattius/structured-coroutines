@@ -16,6 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 
 - Runtime family version bumped to `0.1.1` (`RUNTIME_VERSION`); install snippets in the runtime READMEs now use it.
+- **Maven Central file count**: `structured-coroutines-annotations` now has its own release train (`ANNOTATIONS_VERSION`, `annotations-v<version>` tag, `publishAnnotationsToMavenCentral`) and is no longer re-published by every toolkit release.
+- **Breaking (runtime family)**: `:runtime` and `:runtime-test` no longer publish the `watchos*`, `tvos*` and `wasmWasi` targets, which cuts ~170 published files per module per release.
 - `:runtime` family now publishes an empty javadoc jar per target instead of the full Dokka HTML (~1.3 MB x ~18 targets), cutting the runtime release from ~31 MB to ~5 MB. The API reference on GitHub Pages is unchanged.
 
 ### Fixed
