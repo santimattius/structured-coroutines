@@ -1,6 +1,6 @@
 // Klib ABI Dump
-// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, wasmWasi, watchosArm64, watchosSimulatorArm64, watchosX64]
-// Alias: native => [iosArm64, iosSimulatorArm64, iosX64, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, watchosArm64, watchosSimulatorArm64, watchosX64]
+// Targets: [iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, wasmJs]
+// Alias: native => [iosArm64, iosSimulatorArm64, iosX64, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -18,7 +18,7 @@ abstract class io.github.santimattius.structured.runtime.test/TraceSinkContract 
     final suspend fun checkEmitToleratesConcurrentCallers() // io.github.santimattius.structured.runtime.test/TraceSinkContract.checkEmitToleratesConcurrentCallers|checkEmitToleratesConcurrentCallers(){}[0]
     open fun flush(io.github.santimattius.structured.runtime/TraceSink) // io.github.santimattius.structured.runtime.test/TraceSinkContract.flush|flush(io.github.santimattius.structured.runtime.TraceSink){}[0]
 
-    // Targets: [native, wasmWasi]
+    // Targets: [native]
     final fun checkAll() // io.github.santimattius.structured.runtime.test/TraceSinkContract.checkAll|checkAll(){}[0]
 
     // Targets: [js, wasmJs]
@@ -56,7 +56,7 @@ final class io.github.santimattius.structured.runtime.test/TestDispatcherProvide
 
 final fun (kotlinx.coroutines.test/TestScope).io.github.santimattius.structured.runtime.test/testDispatcherProvider(kotlin/Boolean = ...): io.github.santimattius.structured.runtime/DispatcherProvider // io.github.santimattius.structured.runtime.test/testDispatcherProvider|testDispatcherProvider@kotlinx.coroutines.test.TestScope(kotlin.Boolean){}[0]
 
-// Targets: [native, wasmWasi]
+// Targets: [native]
 final fun io.github.santimattius.structured.runtime.test/runTestWithMain(kotlinx.coroutines.test/TestDispatcher? = ..., kotlin.coroutines/SuspendFunction1<kotlinx.coroutines.test/TestScope, kotlin/Unit>) // io.github.santimattius.structured.runtime.test/runTestWithMain|runTestWithMain(kotlinx.coroutines.test.TestDispatcher?;kotlin.coroutines.SuspendFunction1<kotlinx.coroutines.test.TestScope,kotlin.Unit>){}[0]
 
 // Targets: [js, wasmJs]

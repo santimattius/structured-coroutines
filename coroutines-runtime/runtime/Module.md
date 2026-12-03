@@ -7,8 +7,8 @@ reporting what not to write, the module ships the safe version.
 Every declaration is gated by [ExperimentalStructuredCoroutines][io.github.santimattius.structured.runtime.ExperimentalStructuredCoroutines]
 (a warning-level opt-in) while the module is on its `0.x` line, so the API may change without notice.
 
-Targets: JVM, Android, JS (browser, Node.js), Wasm (JS, WASI) and Native (macOS, iOS, watchOS,
-tvOS, Linux, Windows). APIs that exist only on some targets say so in their documentation.
+Targets: JVM, Android, JS (browser, Node.js), Wasm (JS) and Native (macOS, iOS, Linux,
+Windows). APIs that exist only on some targets say so in their documentation.
 
 Main entry points:
 - Cancellation: `runCatchingCancellable`, `withCleanup`, `withTimeoutResult`.

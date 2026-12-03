@@ -65,6 +65,13 @@ val forwardCompatTest by tasks.registering {
 tasks.test {
     useJUnitPlatform()
 
+    // Show the inner GradleRunner build output when a functional test fails (otherwise CI only
+    // prints "UnexpectedBuildFailure" with no cause).
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+
     // Publish to Maven Local so functional tests can resolve the plugin via mavenLocal()
     dependsOn(
         ":gradle-plugin:publishToMavenLocal",
@@ -73,6 +80,10 @@ tasks.test {
     )
 
     systemProperty("structuredCoroutines.version", project.version.toString())
+    systemProperty(
+        "structuredCoroutines.annotationsVersion",
+        project.findProperty("ANNOTATIONS_VERSION")?.toString() ?: project.version.toString(),
+    )
     systemProperty("structuredCoroutines.rootDir", project.rootProject.projectDir.absolutePath)
     systemProperty("kotlinVersion", libs.versions.kotlin.get())
     systemProperty("coroutinesVersion", libs.versions.kotlinx.coroutines.get())

@@ -24,7 +24,7 @@ Artifacts (group `io.github.santimattius`):
 | `structured-coroutines-runtime`         | The helpers described below               |
 | `structured-coroutines-runtime-test`    | Test doubles (`TestDispatcherProvider`)   |
 
-Both versions come from the `RUNTIME_VERSION` property (currently `0.1.1`), independent of the
+Both versions come from the `RUNTIME_VERSION` property (currently `0.2.0`), independent of the
 toolkit's `PROJECT_VERSION`.
 
 ```kotlin
@@ -32,10 +32,10 @@ toolkit's `PROJECT_VERSION`.
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.santimattius:structured-coroutines-runtime:0.1.1")
+            implementation("io.github.santimattius:structured-coroutines-runtime:0.2.0")
         }
         commonTest.dependencies {
-            implementation("io.github.santimattius:structured-coroutines-runtime-test:0.1.1")
+            implementation("io.github.santimattius:structured-coroutines-runtime-test:0.2.0")
         }
     }
 }
@@ -443,9 +443,9 @@ Supports DISPATCH_005 and TEST_005. See [`runtime-test/README.md`](../runtime-te
 ## Platform support
 
 Both modules declare the same targets (see `build.gradle.kts`): JVM, JS (browser, Node.js), macOS
-(x64, arm64), iOS (x64, arm64, simulator arm64), watchOS (x64, arm64, simulator arm64), tvOS (x64,
-arm64, simulator arm64), Linux (x64, arm64), Windows (mingwX64), wasmJs (browser, Node.js) and
-wasmWasi (Node.js). The JVM target is built with JVM toolchain 17.
+(x64, arm64), iOS (x64, arm64, simulator arm64), Linux (x64, arm64), Windows (mingwX64) and wasmJs
+(browser, Node.js). watchOS, tvOS and wasmWasi are not published since 0.2.0 (Maven Central file
+count limit). The JVM target is built with JVM toolchain 17.
 
 `:runtime` additionally declares an **Android** target (`minSdk` 23, `compileSdk` 36, built with the
 AGP KMP library plugin `com.android.kotlin.multiplatform.library`). It publishes its own `androidJvm`
@@ -462,7 +462,7 @@ can write a Perfetto file with `:runtime-tracing`).
 | JVM                     | `Dispatchers.IO`        |
 | Android                 | `Dispatchers.IO`        |
 | Native (all)            | `Dispatchers.IO`        |
-| JS, wasmJs, wasmWasi    | `Dispatchers.Default`   |
+| JS, wasmJs              | `Dispatchers.Default`   |
 
 ## Stability and caveats
 

@@ -57,6 +57,7 @@ class StructuredCoroutinesPluginFunctionalTest {
 
         // build.gradle.kts - version from system property (set by test task) or default for local runs
         val pluginVersion = System.getProperty("structuredCoroutines.version", "0.3.0")
+        val annotationsVersion = System.getProperty("structuredCoroutines.annotationsVersion", pluginVersion)
         val kotlinVersion = System.getProperty("kotlinVersion")
             ?: error("kotlinVersion system property not set — check compiler/build.gradle.kts tasks.test block")
         val coroutinesVersion = System.getProperty("coroutinesVersion")
@@ -68,7 +69,7 @@ class StructuredCoroutinesPluginFunctionalTest {
             }
 
             dependencies {
-                implementation("io.github.santimattius:structured-coroutines-annotations:$pluginVersion")
+                implementation("io.github.santimattius:structured-coroutines-annotations:$annotationsVersion")
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutinesVersion")
             }
 

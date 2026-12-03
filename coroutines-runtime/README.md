@@ -18,7 +18,7 @@ The runtime modules are optional. The compile-time tools work without them.
 
 | Module | Gradle path | artifactId | Platforms | Purpose | Use it when |
 |--------|-------------|------------|-----------|---------|-------------|
-| [`runtime`](runtime/README.md) | `:runtime` | `structured-coroutines-runtime` | KMP: JVM, Android, JS, wasmJs, wasmWasi, Apple (macOS, iOS, watchOS, tvOS), Linux, Windows | Compliant helpers (`safeCallbackFlow`, `withTimeoutResult`, `parallel`, `DispatcherProvider`, ...) and the tracing core (`TraceSink`, `TracingDispatcher`, `StatsSink`) | Production code that replaces flagged patterns or wants dispatcher diagnostics |
+| [`runtime`](runtime/README.md) | `:runtime` | `structured-coroutines-runtime` | KMP: JVM, Android, JS, wasmJs, Apple (macOS, iOS), Linux, Windows | Compliant helpers (`safeCallbackFlow`, `withTimeoutResult`, `parallel`, `DispatcherProvider`, ...) and the tracing core (`TraceSink`, `TracingDispatcher`, `StatsSink`) | Production code that replaces flagged patterns or wants dispatcher diagnostics |
 | [`runtime-test`](runtime-test/README.md) | `:runtime-test` | `structured-coroutines-runtime-test` | KMP: same as `runtime` except Android | `TestDispatcherProvider`, `runTestWithMain`, `RecordingSink`, `TraceSinkContract` | Tests of code that takes a `DispatcherProvider`, or of a custom `TraceSink` |
 | [`runtime-test-junit4`](runtime-test-junit4/README.md) | `:runtime-test-junit4` | `structured-coroutines-runtime-test-junit4` | JVM only (incl. Android local unit tests) | `MainCoroutinesTestRule` (JUnit4 rule installing a test dispatcher as `Dispatchers.Main`) | JUnit4 tests that prefer `@get:Rule` over `runTestWithMain` |
 | [`runtime-tracing`](runtime-tracing/README.md) | `:runtime-tracing` | `structured-coroutines-runtime-tracing` | KMP: JVM / desktop (JDK 11+), Android | `PerfettoTraceSink` (JVM and Android), `PerfettoTraceSession` (JVM, writes a `.perfetto-trace` file) | You want slice args and span flows in ui.perfetto.dev, on the JVM or merged with an Android system trace |
@@ -43,17 +43,17 @@ runtime-benchmark ─────┘
 ## Installation
 
 Group `io.github.santimattius`; all published runtime artifacts share the `RUNTIME_VERSION` from
-`gradle.properties` (currently `0.1.1`).
+`gradle.properties` (currently `0.2.0`).
 
 ```kotlin
 // build.gradle.kts (Kotlin Multiplatform)
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.santimattius:structured-coroutines-runtime:0.1.1")
+            implementation("io.github.santimattius:structured-coroutines-runtime:0.2.0")
         }
         commonTest.dependencies {
-            implementation("io.github.santimattius:structured-coroutines-runtime-test:0.1.1")
+            implementation("io.github.santimattius:structured-coroutines-runtime-test:0.2.0")
         }
     }
 }
@@ -62,7 +62,7 @@ kotlin {
 ```kotlin
 // build.gradle.kts (JVM / desktop tracing)
 dependencies {
-    implementation("io.github.santimattius:structured-coroutines-runtime-tracing:0.1.1")
+    implementation("io.github.santimattius:structured-coroutines-runtime-tracing:0.2.0")
 }
 ```
 

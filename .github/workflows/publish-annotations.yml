@@ -1,0 +1,73 @@
+name: Publish Annotations
+
+permissions:
+  contents: read
+
+on:
+  release:
+    types: [released, prereleased]
+
+jobs:
+  publish-annotations:
+    if: ${{ startsWith(github.event.release.tag_name, 'annotations-v') }}
+    name: Release build and publish annotations
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "zulu"
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0"
+
+      - name: Validate annotations release tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          annotations_version=$(grep '^ANNOTATIONS_VERSION=' \
+            gradle.properties | cut -d= -f2-)
+          expected="annotations-v${annotations_version}"
+          if [ "$RELEASE_TAG" != "$expected" ]; then
+            echo "::error::Annotations release tag must be $expected."
+            exit 1
+          fi
+
+      - name: Verify annotations publication graph without uploads
+        run: |
+          ./gradlew publishAnnotationsToMavenCentral --dry-run \
+            --no-configuration-cache
+
+      - name: Validate required secrets
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY_ID: ${{ secrets.SIGNING_KEY_ID }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          GPG_KEY_CONTENTS: ${{ secrets.GPG_KEY_CONTENTS }}
+        run: |
+          if [ -z "$MAVEN_CENTRAL_USERNAME" ] || \
+            [ -z "$MAVEN_CENTRAL_PASSWORD" ]; then
+            echo "::error::Maven Central credentials must be configured."
+            exit 1
+          fi
+          if [ -z "$SIGNING_KEY_ID" ] || [ -z "$SIGNING_PASSWORD" ] || \
+            [ -z "$GPG_KEY_CONTENTS" ]; then
+            echo "::error::Annotations publishing signing credentials are required."
+            exit 1
+          fi
+
+      - name: Publish annotations artifacts to Maven Central
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_KEY_CONTENTS }}
+        run: ./gradlew publishAnnotationsToMavenCentral --no-configuration-cache

@@ -9,7 +9,7 @@ on:
 
 jobs:
   publish:
-    if: ${{ !startsWith(github.event.release.tag_name, 'runtime-v') }}
+    if: ${{ !startsWith(github.event.release.tag_name, 'runtime-v') && !startsWith(github.event.release.tag_name, 'annotations-v') }}
     name: Release build and publish
     runs-on: ubuntu-latest
     steps:
