@@ -21,8 +21,8 @@ import kotlinx.coroutines.Dispatchers
  * Requires opting in to [ExperimentalStructuredCoroutines].
  *
  * Platform availability (`expect`/`actual`):
- * - JVM, Android and Native targets (Linux, macOS, iOS, watchOS, tvOS, Windows): `Dispatchers.IO`.
- * - JS and Wasm targets (`js`, `wasmJs`, `wasmWasi`): [Dispatchers.Default], because they are
+ * - JVM, Android and Native targets (Linux, macOS, iOS, Windows): `Dispatchers.IO`.
+ * - JS and Wasm targets (`js`, `wasmJs`): [Dispatchers.Default], because they are
  *   single-threaded and have no dedicated IO dispatcher.
  *
  * @see DefaultDispatcherProvider

@@ -40,16 +40,6 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
-    // watchOS
-    watchosX64()
-    watchosArm64()
-    watchosSimulatorArm64()
-
-    // tvOS
-    tvosX64()
-    tvosArm64()
-    tvosSimulatorArm64()
-
     // Linux
     linuxX64()
     linuxArm64()
@@ -61,10 +51,6 @@ kotlin {
     @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
     wasmJs {
         browser()
-        nodejs()
-    }
-    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
-    wasmWasi {
         nodejs()
     }
 
