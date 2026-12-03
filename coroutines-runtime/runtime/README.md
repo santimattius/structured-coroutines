@@ -444,7 +444,7 @@ Supports DISPATCH_005 and TEST_005. See [`runtime-test/README.md`](../runtime-te
 
 Both modules declare the same targets (see `build.gradle.kts`): JVM, JS (browser, Node.js), macOS
 (x64, arm64), iOS (x64, arm64, simulator arm64), Linux (x64, arm64), Windows (mingwX64) and wasmJs
-(browser, Node.js). watchOS, tvOS and wasmWasi are not published since 0.1.1 (Maven Central file
+(browser, Node.js). watchOS, tvOS and wasmWasi are not published since 0.2.0 (Maven Central file
 count limit). The JVM target is built with JVM toolchain 17.
 
 `:runtime` additionally declares an **Android** target (`minSdk` 23, `compileSdk` 36, built with the
