@@ -91,7 +91,7 @@ toolkit above (see [Release trains](#release-trains)).
   place
 - 📂 **Compilation samples** - one example per compiler rule in the sample project
 - 📂 **Detekt validation samples** - `sample-detekt` module with one example per Detekt rule (
-  `./gradlew :sample-detekt:detekt`)
+  `./gradlew -p detekt-legacy :sample-detekt:detekt`)
 - 🤖 **Kotlin Coroutines Agent Skill** - consistent AI/agent-driven guidance for coroutine code; use it as a **decision resource** to answer "which scope?", "launch vs async?", "withTimeout or withTimeoutOrNull?", "StateFlow or SharedFlow?"
 
 ---
@@ -607,7 +607,7 @@ structured-coroutines/
 ./gradlew :compiler:test
 
 # Run detekt rules tests
-./gradlew :detekt-rules:test
+./gradlew :detekt-legacy:detekt-rules:test
 
 # Run all tests
 ./gradlew test
@@ -689,7 +689,7 @@ Each module contains its own detailed documentation:
 | **Runtime Benchmark**             | [runtime-benchmark/README.md](coroutines-runtime/runtime-benchmark/README.md)                                                     | Opt-in `TracingDispatcher` overhead benchmark (not published)           |
 | **Compiler**                      | [compiler/README.md](compiler/README.md)                                                                       | K2/FIR checker implementation details                                   |
 | **Sample (compilation)**          | [compilation/README.md](sample/src/main/kotlin/io/github/santimattius/structured/sample/compilation/README.md) | One example per compiler rule (errors and warnings)                     |
-| **Sample (Detekt)**               | [sample-detekt/README.md](sample-detekt/README.md)                                                             | One example per Detekt rule; run `:sample-detekt:detekt` to validate    |
+| **Sample (Detekt)**               | [sample-detekt/README.md](sample-detekt/README.md)                                                             | One example per Detekt rule; run `./gradlew -p detekt-legacy :sample-detekt:detekt` with JDK 17 to validate    |
 | **Sample (Severity)**             | [sample-severity/README.md](sample-severity/README.md)                                                         | Severity DSL demo (standalone build); run `./gradlew -p sample-severity compileKotlin` |
 | **Kotlin Coroutines Agent Skill** | [docs/KOTLIN_COROUTINES_SKILL.md](docs/KOTLIN_COROUTINES_SKILL.md)                                             | AI/agent skill and decision resource: 32 practices, strict rules, triage playbook (v2.0.0) |
 | **Best Practices**                | [docs/BEST_PRACTICES_COROUTINES.md](docs/BEST_PRACTICES_COROUTINES.md)                                         | Canonical guide to coroutine good/bad practices                         |

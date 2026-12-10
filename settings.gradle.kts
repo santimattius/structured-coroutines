@@ -8,11 +8,12 @@ pluginManagement {
 
 rootProject.name = "structured-coroutines"
 
+includeBuild("detekt-legacy")
+
 include(
     ":annotations",
     ":compiler",
     ":gradle-plugin",
-    ":detekt-rules",
     ":lint-rules",
     ":intellij-plugin",
     ":runtime",
@@ -20,8 +21,7 @@ include(
     ":runtime-test-junit4",
     ":runtime-tracing",
     ":runtime-benchmark",
-    ":sample",
-    ":sample-detekt"
+    ":sample"
 )
 
 // The runtime family lives under coroutines-runtime/ but keeps its flat project paths
