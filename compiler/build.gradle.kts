@@ -7,9 +7,9 @@ plugins {
 // Forward-compat smoke source set — Kotlin readiness only, NOT production.
 //
 // Recompiles the checker sources (compiler/src/main/kotlin) against the
-// test-scope-only `forward-compat-kotlin` coordinate (Kotlin 2.4.20) while KGP
+// test-scope-only `forward-compat-kotlin` coordinate (Kotlin 2.5.0) while KGP
 // itself, the production `kotlin` catalog ref, and `compileKotlin`/`test` stay
-// pinned at 2.4.0. Isolated classpath — does not affect any other source set or task.
+// pinned at 2.4.21. Isolated classpath — does not affect any other source set or task.
 // See docs/KOTLIN_2_4_READINESS_CHECKLIST.md for the bump criteria.
 // ──────────────────────────────────────────────────────────────────────────
 sourceSets {
@@ -32,7 +32,7 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 
     // Forward-compat smoke source set - resolves the checker sources against
-    // Kotlin 2.4.20 only; never touches the production compileOnly/testImplementation above.
+    // Kotlin 2.5.0 only; never touches the production compileOnly/testImplementation above.
     forwardCompatTestCompileOnly(libs.forward.compat.kotlin.compiler.embeddable)
 }
 
@@ -48,8 +48,8 @@ kotlin {
 tasks.named<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>("compileForwardCompatTestKotlin") {
     compilerOptions {
         freeCompilerArgs.add("-Xcontext-parameters")
-        // Documented fallback (per proposal Risks table) if KGP 2.4.0 rejects
-        // forward-compat-kotlin 2.4.20 metadata on this classpath. Scoped to
+        // Documented fallback (per proposal Risks table) if KGP 2.4.21 rejects
+        // forward-compat-kotlin 2.5.0 metadata on this classpath. Scoped to
         // this task only — never applied to production compileKotlin.
         // freeCompilerArgs.add("-Xskip-metadata-version-check")
     }
@@ -58,7 +58,7 @@ tasks.named<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>("compileForwardComp
 val forwardCompatTest by tasks.registering {
     group = "verification"
     description = "Smoke-compiles compiler checker sources against the forward-compat-kotlin " +
-        "(Kotlin 2.4.20) forward-compat coordinate. Non-blocking readiness signal only."
+        "(Kotlin 2.5.0) forward-compat coordinate. Non-blocking readiness signal only."
     dependsOn(tasks.named("compileForwardCompatTestKotlin"))
 }
 

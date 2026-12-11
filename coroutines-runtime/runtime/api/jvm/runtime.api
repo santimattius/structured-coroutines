@@ -223,6 +223,7 @@ public final class io/github/santimattius/structured/runtime/SafeCallbackFlowKt 
 }
 
 public final class io/github/santimattius/structured/runtime/SignalThresholds {
+	public fun <init> ()V
 	public synthetic fun <init> (JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z

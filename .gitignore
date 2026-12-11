@@ -3,6 +3,7 @@
 
 # Project exclude paths
 /.gradle/
+/detekt-legacy/.gradle/
 /.idea/
 /annotations/build/
 /annotations/build/classes/kotlin/main/

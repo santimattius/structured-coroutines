@@ -1,7 +1,6 @@
 [versions]
-# Do NOT bump without migrating :compiler. 2.4.21 breaks the FIR checker API
-# (FirSimpleFunctionChecker unresolved) and changes :runtime's binary API dump.
-kotlin = "2.4.0"
+# Keep Kotlin, AGP and the Gradle wrapper within the documented KMP compatibility range.
+kotlin = "2.4.21"
 # Test-scope-only forward-compat pin. NEVER used by production compilation or
 # any kotlin-jvm/kotlin-multiplatform plugin alias — see compiler/build.gradle.kts
 # forwardCompatTest source set and docs/KOTLIN_2_4_READINESS_CHECKLIST.md.
@@ -9,7 +8,7 @@ kotlin = "2.4.0"
 # accessors nest dash-separated segments, and "kotlin-next" would turn the
 # existing bare "kotlin" version accessor into a group (breaking every
 # `libs.versions.kotlin.get()` call site).
-forward-compat-kotlin = "2.4.20"
+forward-compat-kotlin = "2.5.0"
 detekt = "1.23.8"
 maven-publish-plugin = "0.37.0"
 # Do NOT bump past 31.4.x yet: 31.5+ fails 9+ :lint-rules tests, 32.x needs a newer Kotlin stdlib (NoSuchMethodError).
@@ -22,7 +21,7 @@ lifecycle-runtime-compose = "2.11.1"
 intellij-platform = "2.20.1"
 intellij-ide = "2026.1"
 binary-compatibility-validator = "0.18.2"
-agp = "9.5.2"
+agp = "9.3.1"
 # Dokka Gradle Plugin v2; applied only to :runtime (API reference on GitHub Pages).
 dokka = "2.3.0"
 # Stable androidx.tracing 2.x (Perfetto in-process tracing); used only by :runtime-tracing.

@@ -4,7 +4,7 @@
 
 # Structured Coroutines
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.0-blue.svg)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-blue.svg)](https://kotlinlang.org)
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 [![Multiplatform](https://img.shields.io/badge/Multiplatform-Supported-orange.svg)](https://kotlinlang.org/docs/multiplatform.html)
 
@@ -82,7 +82,7 @@ toolkit above (see [Release trains](#release-trains)).
 - ⚠️ **Warning-level diagnostics** for code smells
 - 🎯 **Opt-in model** via `@StructuredScope` annotation
 - 🤖 **Framework-aware** - recognizes `viewModelScope`, `lifecycleScope`, `rememberCoroutineScope()`
-- 🔧 **K2/FIR compatible** - `1.2.x` targets Kotlin 2.4.0+; `1.1.x` works with Kotlin 2.3+
+- 🔧 **K2/FIR compatible** - the next release targets Kotlin 2.4.21+; `1.2.x` targets Kotlin 2.4.0+; `1.1.x` works with Kotlin 2.3+
 - 📦 **Zero runtime overhead** - all checks happen at compile time
 - 🌍 **Kotlin Multiplatform** - supports JVM, JS, Native, WASM
 - 🔎 **Detekt integration** - additional static analysis rules
@@ -636,7 +636,7 @@ structured-coroutines/
 
 ## 🛠️ Requirements
 
-- Kotlin 2.4.0+ for `1.2.x`; Kotlin 2.3.0+ for `1.1.x`
+- Kotlin 2.4.21+ for the next release; Kotlin 2.4.0+ for `1.2.x`; Kotlin 2.3.0+ for `1.1.x`
 - K2 compiler (default in Kotlin 2.3+)
 - Gradle 8.0+
 - Detekt 1.23+ (for detekt-rules)
