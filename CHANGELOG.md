@@ -12,6 +12,7 @@ Planned toolkit release: **2.0.0**. The Kotlin 2.4.21 minimum for the compiler p
 
 ### Changed
 
+- **Android Lint 32.3.1**: `lint-rules` now builds and tests against Lint 32.3.1, matching AGP 9.3.1, and no longer forces `kotlin-stdlib` 2.0.21 on its test runtime. Detectors that matched source text now resolve symbols, so they keep working with fully qualified calls, import aliases and extra whitespace (#184).
 - **Severity enforcement**: 2.0.0 keeps `grace` as the default. The advisory now announces 2.1.0 as the planned switch to `strict`; you can still opt in earlier.
 - **Kotlin 2.4.21 toolchain**: the build now uses Kotlin 2.4.21 with AGP 9.3.1 and Gradle 9.7.0, the newest combination inside JetBrains' documented Kotlin Multiplatform compatibility range. The compiler plugin moves to the `FirNamedFunctionChecker` API and reports the grace-period advisory through a sourceless compiler diagnostic, so it requires Kotlin 2.4.21+ consumers.
 - **Detekt rules** build in their own `detekt-legacy` included build pinned to Kotlin 2.4.0 and detekt 1.23.8 (run with JDK 17), so the published rules keep targeting stable detekt until detekt 2.0 is released.
