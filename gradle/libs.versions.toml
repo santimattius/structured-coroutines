@@ -22,7 +22,7 @@ lifecycle-runtime-compose = "2.11.1"
 intellij-platform = "2.20.1"
 intellij-ide = "2026.1"
 binary-compatibility-validator = "0.18.2"
-# Do NOT bump AGP past 9.3.x (or the Gradle wrapper past 9.7.0) without moving Kotlin to a release that supports it.
+# Do NOT bump AGP past 9.3.1 (or the Gradle wrapper past 9.7.0) without moving Kotlin to a release that supports it.
 agp = "9.3.1"
 # Dokka Gradle Plugin v2; applied only to :runtime (API reference on GitHub Pages).
 dokka = "2.3.0"
