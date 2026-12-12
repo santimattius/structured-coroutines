@@ -1,4 +1,8 @@
-"""Check that the legacy Detekt sample actually loaded and ran the custom rules."""
+"""Smoke-check that Detekt loaded the custom rule set.
+
+Uses InlineCoroutineScope as a sentinel rule: exactly one finding in its example file and none in
+the structured-scope control. It does not validate the full set of rule findings.
+"""
 
 import sys
 from pathlib import Path
