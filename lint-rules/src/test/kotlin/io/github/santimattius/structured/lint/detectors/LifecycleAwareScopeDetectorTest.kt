@@ -173,4 +173,57 @@ class LifecycleAwareScopeDetectorTest {
             .run()
             .expectClean()
     }
+
+    @Test
+    fun `reports a fully qualified CoroutineScope field inside a LifecycleOwner`() {
+        val code = """
+            package test
+
+            import androidx.lifecycle.LifecycleOwner
+
+            class MainActivity : LifecycleOwner() {
+                private val customScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main)
+            }
+        """.trimIndent()
+
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.all().toTypedArray(),
+                TestFiles.kotlin(coroutineScopeFactoryStub).indented(),
+                TestFiles.kotlin(code).indented(),
+            )
+            .issues(LifecycleAwareScopeDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectErrorCount(1)
+    }
+
+    @Test
+    fun `does not report a fully qualified CoroutineScope from another package`() {
+        val other = """
+            package other
+            fun CoroutineScope(x: Any): Int = 1
+        """.trimIndent()
+        val code = """
+            package test
+
+            import androidx.lifecycle.LifecycleOwner
+
+            class MainActivity : LifecycleOwner() {
+                private val result = other.CoroutineScope(1)
+            }
+        """.trimIndent()
+
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.all().toTypedArray(),
+                TestFiles.kotlin(coroutineScopeFactoryStub).indented(),
+                TestFiles.kotlin(other).indented(),
+                TestFiles.kotlin(code).indented(),
+            )
+            .issues(LifecycleAwareScopeDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectClean()
+    }
 }

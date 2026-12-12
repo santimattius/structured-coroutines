@@ -39,4 +39,23 @@ class ChannelNotClosedDetectorTest {
             .expectWarningCount(1)
     }
 
+    @Test
+    fun `reports fully qualified Channel created without close`() {
+        val code = """
+            package test
+            fun main() {
+                val ch = kotlinx.coroutines.channels.Channel<Int>()
+                ch.trySend(1)
+            }
+        """.trimIndent()
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.coroutinesAndChannels().toTypedArray(),
+                TestFiles.kotlin(code).indented()
+            )
+            .issues(ChannelNotClosedDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectWarningCount(1)
+    }
 }

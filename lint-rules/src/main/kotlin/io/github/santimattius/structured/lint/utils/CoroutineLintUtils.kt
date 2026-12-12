@@ -237,17 +237,37 @@ object CoroutineLintUtils {
         return call.methodName == "runBlocking"
     }
 
+    private fun isKotlinxUnconfinedReference(arg: UExpression): Boolean {
+        var e: UExpression = arg
+        while (true) {
+            e = when (e) {
+                is UParenthesizedExpression -> e.expression
+                is UQualifiedReferenceExpression -> e.selector
+                else -> break
+            }
+        }
+        val ref = e as? UResolvable ?: return false
+        return when (val target = ref.resolve()) {
+            is com.intellij.psi.PsiClass ->
+                target.name == "Unconfined" &&
+                    (target.containingClass?.qualifiedName == "kotlinx.coroutines.Dispatchers")
+            is com.intellij.psi.PsiField ->
+                target.name == "Unconfined" &&
+                    target.containingClass?.qualifiedName == "kotlinx.coroutines.Dispatchers"
+            is PsiMethod ->
+                (target.name == "getUnconfined" || target.name == "Unconfined") &&
+                    target.containingClass?.qualifiedName == "kotlinx.coroutines.Dispatchers"
+            else -> false
+        }
+    }
+
     /**
      * Checks if a UCallExpression uses Dispatchers.Unconfined.
      */
     fun usesUnconfinedDispatcher(call: UCallExpression): Boolean {
         val arguments = call.valueArguments
         for (arg in arguments) {
-            val argSource = arg.asSourceString()
-            if (argSource.contains("Dispatchers.Unconfined") || 
-                argSource.contains("Dispatchers.UNCONFINED")) {
-                return true
-            }
+            if (isKotlinxUnconfinedReference(arg)) return true
         }
         return false
     }

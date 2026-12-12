@@ -97,13 +97,17 @@ class ChannelNotClosedDetector : Detector(), SourceCodeScanner {
         while (current != null) {
             if (current is UVariable) {
                 val initializer = current.uastInitializer
-                if (initializer == call || isSameExpression(initializer, call)) {
+                if (initializer == call || isSameExpression(initializer, call) ||
+                    initializer?.unwrapToFinalCall() == call
+                ) {
                     return current.name
                 }
             }
             if (current is UBinaryExpression && current.operator.text == "=") {
                 val right = current.rightOperand
-                if (right == call || isSameExpression(right, call)) {
+                if (right == call || isSameExpression(right, call) ||
+                    right.unwrapToFinalCall() == call
+                ) {
                     val left = current.leftOperand
                     if (left is UReferenceExpression) {
                         return left.asSourceString()
@@ -113,6 +117,17 @@ class ChannelNotClosedDetector : Detector(), SourceCodeScanner {
             current = current.uastParent
         }
         return null
+    }
+
+    private fun UExpression.unwrapToFinalCall(): UExpression {
+        var e: UExpression = this
+        while (true) {
+            e = when (e) {
+                is UParenthesizedExpression -> e.expression
+                is UQualifiedReferenceExpression -> e.selector
+                else -> return e
+            }
+        }
     }
 
     private fun isSameExpression(a: UExpression?, b: UCallExpression): Boolean {
