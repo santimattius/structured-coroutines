@@ -196,15 +196,8 @@ class LifecycleAwareScopeDetector : Detector(), SourceCodeScanner {
                             return super.visitVariable(variable)
                         }
 
-                        var unwrapped: UExpression? = variable.uastInitializer
-                        while (true) {
-                            unwrapped = when (unwrapped) {
-                                is UParenthesizedExpression -> unwrapped.expression
-                                is UQualifiedReferenceExpression -> unwrapped.selector
-                                else -> break
-                            }
-                        }
-                        val initializer = unwrapped as? UCallExpression
+                        val initializer = variable.uastInitializer
+                            ?.let(CoroutineLintUtils::unwrapToSelector) as? UCallExpression
                             ?: return super.visitVariable(variable)
 
                         if (initializer.methodName == "CoroutineScope" &&

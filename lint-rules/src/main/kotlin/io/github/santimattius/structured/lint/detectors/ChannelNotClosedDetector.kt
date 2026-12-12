@@ -14,6 +14,7 @@ import com.android.tools.lint.detector.api.*
 import com.android.tools.lint.detector.api.Category
 import com.android.tools.lint.detector.api.Severity
 import io.github.santimattius.structured.lint.utils.LintDocUrl
+import io.github.santimattius.structured.lint.utils.CoroutineLintUtils
 import org.jetbrains.uast.*
 import org.jetbrains.uast.visitor.AbstractUastVisitor
 
@@ -119,16 +120,7 @@ class ChannelNotClosedDetector : Detector(), SourceCodeScanner {
         return null
     }
 
-    private fun UExpression.unwrapToFinalCall(): UExpression {
-        var e: UExpression = this
-        while (true) {
-            e = when (e) {
-                is UParenthesizedExpression -> e.expression
-                is UQualifiedReferenceExpression -> e.selector
-                else -> return e
-            }
-        }
-    }
+    private fun UExpression.unwrapToFinalCall(): UExpression = CoroutineLintUtils.unwrapToSelector(this)
 
     private fun isSameExpression(a: UExpression?, b: UCallExpression): Boolean {
         if (a == null) return false

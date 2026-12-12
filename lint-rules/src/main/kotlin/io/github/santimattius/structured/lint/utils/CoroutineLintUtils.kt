@@ -89,6 +89,11 @@ object CoroutineLintUtils {
     fun isFrameworkScopeCall(
         call: UCallExpression,
         followLocalFunctions: Boolean = false,
+        /**
+         * When true, a scope created by a function only counts if it is the resolved
+         * `androidx.compose.runtime.rememberCoroutineScope`; other [FRAMEWORK_SCOPE_FUNCTIONS] names are
+         * not accepted, and a call that does not resolve is not treated as a framework scope.
+         */
         requireResolvedScopeFactory: Boolean = false,
     ): Boolean {
         // Unwrap parenthesized expressions first.
@@ -237,28 +242,37 @@ object CoroutineLintUtils {
         return call.methodName == "runBlocking"
     }
 
-    private fun isKotlinxUnconfinedReference(arg: UExpression): Boolean {
-        var e: UExpression = arg
+    /**
+     * Strips parentheses and qualifiers down to the final selector, so `(a.b.c())` becomes `c()`.
+     * Lint test modes and real code both wrap calls this way; every detector should use this one rule.
+     */
+    fun unwrapToSelector(expression: UExpression): UExpression {
+        var e = expression
         while (true) {
             e = when (e) {
                 is UParenthesizedExpression -> e.expression
                 is UQualifiedReferenceExpression -> e.selector
-                else -> break
+                else -> return e
             }
         }
-        val ref = e as? UResolvable ?: return false
-        return when (val target = ref.resolve()) {
-            is com.intellij.psi.PsiClass ->
-                target.name == "Unconfined" &&
-                    (target.containingClass?.qualifiedName == "kotlinx.coroutines.Dispatchers")
-            is com.intellij.psi.PsiField ->
-                target.name == "Unconfined" &&
-                    target.containingClass?.qualifiedName == "kotlinx.coroutines.Dispatchers"
-            is PsiMethod ->
-                (target.name == "getUnconfined" || target.name == "Unconfined") &&
-                    target.containingClass?.qualifiedName == "kotlinx.coroutines.Dispatchers"
-            else -> false
+    }
+
+    /**
+     * True when [arg] resolves to `kotlinx.coroutines.Dispatchers.Unconfined`.
+     *
+     * The real library declares it as a property, which resolves to its backing field or its
+     * `getUnconfined()` getter. The test stubs declare it as a nested `object`, which resolves to a class.
+     */
+    private fun isKotlinxUnconfinedReference(arg: UExpression): Boolean {
+        val ref = unwrapToSelector(arg) as? UResolvable ?: return false
+        val target = ref.resolve()
+        val owner = when (target) {
+            is com.intellij.psi.PsiField -> target.containingClass.takeIf { target.name == "Unconfined" }
+            is PsiMethod -> target.containingClass.takeIf { target.name == "getUnconfined" }
+            is com.intellij.psi.PsiClass -> target.containingClass.takeIf { target.name == "Unconfined" }
+            else -> null
         }
+        return owner?.qualifiedName == "kotlinx.coroutines.Dispatchers"
     }
 
     /**
