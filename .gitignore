@@ -38,3 +38,6 @@ local.properties
 /local/
 # Local Pi runtime state
 .atl/
+
+# Local development task notes
+/odd/
