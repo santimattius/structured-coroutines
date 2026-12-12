@@ -12,9 +12,12 @@ package io.github.santimattius.structured.lint.utils
 import com.android.tools.lint.detector.api.JavaContext
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiMethod
+import com.intellij.psi.PsiModifier
 import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.psi.KtBlockExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
+import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
+import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtParenthesizedExpression
@@ -86,6 +89,7 @@ object CoroutineLintUtils {
     fun isFrameworkScopeCall(
         call: UCallExpression,
         followLocalFunctions: Boolean = false,
+        requireResolvedScopeFactory: Boolean = false,
     ): Boolean {
         // Unwrap parenthesized expressions first.
         // Lint's TestMode.PARENTHESIZED wraps receivers in UParenthesizedExpression, e.g.
@@ -109,27 +113,46 @@ object CoroutineLintUtils {
             }
         }
 
-        // Check function-based scopes (rememberCoroutineScope().launch {}) via UAST
-        if (receiver is UCallExpression) {
-            if (receiver.methodName in FRAMEWORK_SCOPE_FUNCTIONS) return true
-        }
-
-        // PSI-based fallback via the receiver's underlying PSI element.
-        // More reliable than inspecting call.sourcePsi whose exact type varies across
-        // UAST/Lint versions (it may be KtCallExpression, KtDotQualifiedExpression, etc.).
-        //
-        // Handles:
-        //   rememberCoroutineScope().launch { }      → receiverPsi is KtCallExpression
-        //   val scope = rememberCoroutineScope(); scope.launch { } → receiverPsi is KtNameReferenceExpression
         val receiverPsi = receiver?.sourcePsi
-        if (receiverPsi is KtCallExpression) {
-            if (receiverPsi.calleeExpression?.text in FRAMEWORK_SCOPE_FUNCTIONS) return true
+        if (requireResolvedScopeFactory) {
+            val factory = when (receiver) {
+                is UCallExpression -> receiver
+                is UQualifiedReferenceExpression -> receiver.selector as? UCallExpression
+                else -> null
+            }
+            if (factory.isComposeScopeFactory() || receiverPsi.isResolvedComposeScopeInitializer()) return true
+        } else {
+            // Keep the existing name-based behavior for callers that do not opt into symbol resolution.
+            if (receiver is UCallExpression && receiver.methodName in FRAMEWORK_SCOPE_FUNCTIONS) return true
+            if (receiverPsi is KtCallExpression &&
+                receiverPsi.calleeExpression?.text in FRAMEWORK_SCOPE_FUNCTIONS
+            ) return true
         }
-        if (receiverPsi is KtNameReferenceExpression) {
-            if (isLocalVarInitializedFromFrameworkScope(receiverPsi, followLocalFunctions)) return true
+        return receiverPsi is KtNameReferenceExpression && isLocalVarInitializedFromFrameworkScope(
+            receiverPsi,
+            followLocalFunctions,
+            requireResolvedScopeFactory,
+        )
+    }
+
+    private fun PsiElement?.isResolvedComposeScopeInitializer(): Boolean {
+        val selector = if (this is KtDotQualifiedExpression) selectorExpression else this
+        return (selector as? KtCallExpression).toUElementOfType<UCallExpression>().isComposeScopeFactory()
+    }
+
+    private fun UCallExpression?.isComposeScopeFactory(): Boolean {
+        val method = this?.resolve() ?: return false
+        if (method.name != "rememberCoroutineScope") return false
+
+        val declaration = method.navigationElement as? KtNamedFunction
+        if (declaration != null) {
+            return (declaration.parent as? KtFile)?.packageFqName?.asString() == "androidx.compose.runtime"
         }
 
-        return false
+        // Compiled top-level Kotlin functions resolve to static methods on their file facade.
+        val owner = method.containingClass?.qualifiedName ?: return false
+        return method.hasModifierProperty(PsiModifier.STATIC) && owner.endsWith("Kt") &&
+            owner.substringBeforeLast('.') == "androidx.compose.runtime"
     }
 
     /**
@@ -141,6 +164,7 @@ object CoroutineLintUtils {
     private fun isLocalVarInitializedFromFrameworkScope(
         reference: KtNameReferenceExpression,
         followLocalFunctions: Boolean,
+        requireResolvedScopeFactory: Boolean,
     ): Boolean {
         val name = reference.getReferencedName()
         var current: PsiElement? = reference.parent
@@ -152,6 +176,7 @@ object CoroutineLintUtils {
                     // wrapped as KtParenthesizedExpression (e.g. `val scope = (rememberCoroutineScope())`)
                     var init = property.initializer
                     while (init is KtParenthesizedExpression) init = init.expression
+                    if (requireResolvedScopeFactory) return init.isResolvedComposeScopeInitializer()
                     val initializer = init as? KtCallExpression ?: return false
                     return initializer.calleeExpression?.text in FRAMEWORK_SCOPE_FUNCTIONS
                 }
