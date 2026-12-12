@@ -31,10 +31,10 @@ enum class EnforcementPolicy { GRACE, STRICT }
  * [ENFORCING_VERSION] ships, or stay on GRACE as a laggard escape hatch after it ships.
  *
  * ## Release sequence
- * - **1.2.0** (this release): `DEFAULT_POLICY = GRACE`. `disabled` and every relaxation enforce
+ * - **1.2.0 through 2.0.0**: `DEFAULT_POLICY = GRACE`. `disabled` and every relaxation enforce
  *   immediately; `warning -> error` tightening is deferred and only logs an advisory.
- * - **1.3.0** ([ENFORCING_VERSION]): one-line flip of `DEFAULT_POLICY` to `STRICT`. Tightening
- *   starts failing builds. `severityEnforcement = "grace"` stays honored as an explicit opt-out.
+ * - **2.1.0** ([ENFORCING_VERSION]): the compiler and Gradle plugin defaults change to `STRICT`.
+ *   Tightening starts failing builds. `severityEnforcement = "grace"` stays honored as an explicit opt-out.
  */
 object SeverityGracePeriod {
     /** The default enforcement policy shipped in this release. */
@@ -43,10 +43,10 @@ object SeverityGracePeriod {
     /**
      * The release in which [DEFAULT_POLICY] flips to [EnforcementPolicy.STRICT]. Every advisory
      * message MUST reference this constant directly (never a duplicated string literal), so a
-     * half-done 1.3.0 flip (bumping this without updating the message, or vice versa) cannot
+     * half-done enforcement change (bumping this without updating the message, or vice versa) cannot
      * silently drift.
      */
-    const val ENFORCING_VERSION: String = "1.3.0"
+    const val ENFORCING_VERSION: String = "2.1.0"
 }
 
 /**

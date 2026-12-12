@@ -14,6 +14,7 @@ package io.github.santimattius.structured.compiler
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory0
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap
+import org.jetbrains.kotlin.diagnostics.KtSourcelessDiagnosticFactory
 import org.jetbrains.kotlin.diagnostics.Severity
 import org.jetbrains.kotlin.diagnostics.SourceElementPositioningStrategies
 import org.jetbrains.kotlin.diagnostics.rendering.BaseDiagnosticRendererFactory
@@ -74,6 +75,7 @@ object StructuredCoroutinesErrorRenderer : BaseDiagnosticRendererFactory() {
         MAP.put(StructuredCoroutinesErrors.MISPLACED_TRY_CATCH_IN_SCOPE_ERROR, CompilerMessages.message("MISPLACED_TRY_CATCH_IN_SCOPE"))
         MAP.put(StructuredCoroutinesErrors.SUSPEND_COROUTINE_WITHOUT_CANCELLATION_WARNING, CompilerMessages.message("SUSPEND_COROUTINE_WITHOUT_CANCELLATION"))
         MAP.put(StructuredCoroutinesErrors.CALLBACK_FLOW_WITHOUT_AWAIT_CLOSE_WARNING, CompilerMessages.message("CALLBACK_FLOW_WITHOUT_AWAIT_CLOSE"))
+        MAP.put(StructuredCoroutinesErrors.GRACE_PERIOD_ADVISORY, "{0}")
     }
 }
 
@@ -106,7 +108,6 @@ object StructuredCoroutinesErrorRenderer : BaseDiagnosticRendererFactory() {
  * 9. [CANCELLATION_EXCEPTION_SWALLOWED] - catch(Exception) must handle CancellationException
  */
 object StructuredCoroutinesErrors {
-
     // ============================================================
     // Core Structured Concurrency Rules
     // ============================================================
@@ -433,6 +434,22 @@ object StructuredCoroutinesErrors {
         severity = Severity.WARNING,
         defaultPositioningStrategy = SourceElementPositioningStrategies.CALL_ELEMENT_WITH_DOT,
         psiType = KtElement::class,
+        rendererFactory = StructuredCoroutinesErrorRenderer
+    )
+
+    // ============================================================
+    // Compilation-wide advisories (#68, ADR-7)
+    // ============================================================
+
+    /**
+     * Grace-period advisory naming every rule in [PluginConfiguration.deferredTightenings].
+     * Reported once per compilation by the plugin registrar, so it has no source element;
+     * the registrar supplies the full text, rendered through a passthrough template.
+     * Not a rule diagnostic.
+     */
+    val GRACE_PERIOD_ADVISORY = KtSourcelessDiagnosticFactory(
+        name = "GRACE_PERIOD_ADVISORY",
+        severity = Severity.WARNING,
         rendererFactory = StructuredCoroutinesErrorRenderer
     )
 

@@ -75,7 +75,7 @@ structuredCoroutines {
 
 ## Requirements
 
-- Kotlin 2.3.0+ (K2 compiler)
+- Kotlin 2.4.21+ (K2 compiler) for the unreleased toolkit 2.0.0
 - Gradle 8.0+
 
 ## Building
