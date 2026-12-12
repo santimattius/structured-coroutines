@@ -23,8 +23,8 @@ participating, you agree to uphold it.
 ### Requirements
 
 - JDK 21
-- Kotlin 2.3+
-- Gradle 9.7.1 (wrapper included)
+- Kotlin 2.4.21 (pinned in the version catalog)
+- Gradle 9.7.0 (wrapper included)
 - Android SDK with platform 36 and build-tools 36.0.0 (needed to build `:runtime`, which has an Android
   target). Point to it with the `ANDROID_HOME` environment variable or `sdk.dir=/path/to/sdk` in an
   untracked `local.properties` at the repository root.

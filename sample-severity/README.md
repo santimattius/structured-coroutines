@@ -18,9 +18,9 @@ It complements [`sample/`](../sample/src/main/kotlin/io/github/santimattius/stru
 
 ## Why a standalone build
 
-Unlike [`sample-detekt/`](../sample-detekt/README.md) — a subproject of the root build, because
-`io.gitlab.arturbosch.detekt` resolves from `gradlePluginPortal()` — `io.github.santimattius.structured-coroutines`
-only ever exists in `mavenLocal()`. Including a module that requires it as a root subproject
+Unlike [`sample-detekt/`](../sample-detekt/README.md), which uses the stable Detekt plugin,
+this sample uses the unpublished toolkit version built from this checkout and staged in `mavenLocal()`.
+Including a module that requires it as a root subproject
 would make Gradle try to resolve it for *every* root task (not just this module's), breaking the
 root build the moment the artifact isn't published yet. `sample-severity/` is therefore a fully
 standalone Gradle build with its own `settings.gradle.kts`, invoked with `-p`:
@@ -39,12 +39,13 @@ Gradle wrapper — no duplicate `gradlew`/`gradle/wrapper` is copied here. The r
 Publish the plugin artifacts to `mavenLocal()` first, from the repo root:
 
 ```bash
-./gradlew publishToMavenLocal
+./gradlew :annotations:publishToMavenLocal :compiler:publishToMavenLocal :gradle-plugin:publishToMavenLocal
 ```
 
 `sample-severity/gradle.properties` pins `structuredCoroutinesVersion` to the plugin version this
 publishes — it must match the root project's `PROJECT_VERSION`
-(`structured-coroutines/gradle.properties`) exactly, verbatim, never invented.
+(`structured-coroutines/gradle.properties`) exactly. This checkout uses toolkit `2.0.0`
+with annotations `1.2.2`; do not use the released `1.2.2` toolkit plugin in its place.
 
 ## The DSL block
 
@@ -154,12 +155,9 @@ without changes shows `compileKotlin UP-TO-DATE` and prints no diagnostics (veri
 
 ## The `SeverityGracePeriod.ENFORCING_VERSION` flip caveat
 
-The scenario table above describes **GRACE-default** behavior (`SeverityGracePeriod.DEFAULT_POLICY
-= GRACE`, this release). At `SeverityGracePeriod.ENFORCING_VERSION`, `DEFAULT_POLICY` flips to
-`STRICT`: Command A's scenario 3 will then also **fail** the build (converging with Command B's
-scenario 4), and the grace-period advisory (scenario 3b) will no longer appear under Command A
-because there is no longer anything left to defer. Re-verify this README's Command A output after
-that flip ships.
+The scenario table describes the sample's explicit `grace` fallback in 2.0.0. The compiler and
+Gradle plugin defaults are planned to switch to `strict` in 2.1.0. This sample will keep opting
+into `grace` until its own fallback changes; Command B already demonstrates explicit `strict`.
 
 ## Rollback
 

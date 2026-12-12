@@ -82,7 +82,7 @@ toolkit above (see [Release trains](#release-trains)).
 - ⚠️ **Warning-level diagnostics** for code smells
 - 🎯 **Opt-in model** via `@StructuredScope` annotation
 - 🤖 **Framework-aware** - recognizes `viewModelScope`, `lifecycleScope`, `rememberCoroutineScope()`
-- 🔧 **K2/FIR compatible** - the next release targets Kotlin 2.4.21+; `1.2.x` targets Kotlin 2.4.0+; `1.1.x` works with Kotlin 2.3+
+- 🔧 **K2/FIR compatible** - the unreleased toolkit `2.0.0` targets Kotlin 2.4.21+; `1.2.x` targets Kotlin 2.4.0+; `1.1.x` works with Kotlin 2.3+
 - 📦 **Zero runtime overhead** - all checks happen at compile time
 - 🌍 **Kotlin Multiplatform** - supports JVM, JS, Native, WASM
 - 🔎 **Detekt integration** - additional static analysis rules
@@ -117,9 +117,11 @@ Per-module rule lists and configuration examples: [detekt-rules](detekt-rules/RE
 
 ## 📦 Installation
 
-> **Next release:** Toolkit `1.2.2` and IntelliJ `1.2.3` fix SCOPE_003 recognition of `rememberCoroutineScope()` captured by local functions. These versions are planned, not yet published. See the [CHANGELOG](CHANGELOG.md).
+> **Next toolkit release:** `2.0.0` is planned and not yet published. It requires Kotlin 2.4.21+ for the compiler plugin. IntelliJ plugin releases remain independent. See the [CHANGELOG](CHANGELOG.md).
 
 ### Release trains
+
+The published installation examples below still use `1.2.2`. Build the planned toolkit `2.0.0` from source to try it.
 
 The toolkit artifacts use `PROJECT_VERSION` and are released from a `v<PROJECT_VERSION>`
 tag. The runtime family is independent: `structured-coroutines-runtime`,
@@ -636,7 +638,7 @@ structured-coroutines/
 
 ## 🛠️ Requirements
 
-- Kotlin 2.4.21+ for the next release; Kotlin 2.4.0+ for `1.2.x`; Kotlin 2.3.0+ for `1.1.x`
+- Kotlin 2.4.21+ for the unreleased toolkit `2.0.0`; Kotlin 2.4.0+ for `1.2.x`; Kotlin 2.3.0+ for `1.1.x`
 - K2 compiler (default in Kotlin 2.3+)
 - Gradle 8.0+
 - Detekt 1.23+ (for detekt-rules)

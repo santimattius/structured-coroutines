@@ -131,25 +131,25 @@ structuredCoroutines {
 
 ### Severity enforcement grace period
 
-Since 1.2.0, changing a check's severity really takes effect at compile time — but *tightening* a check gets a one-release grace period:
+Since 1.2.0, changing a check's severity really takes effect at compile time — but *tightening* a check is deferred during the grace period, including in 2.0.0:
 
 - **Relaxing** a check (`error` → `warning`, or anything → `disabled`) applies **immediately**, since it can only make a previously-failing build pass.
-- **Tightening** a check (`warning` → `error`) is **deferred**: in 1.2.0 the check keeps reporting at its documented default severity, and the build logs a one-time advisory naming the rule, the configured value, the currently-effective severity, and the release (**1.3.0**) where enforcement starts.
+- **Tightening** a check (`warning` → `error`) is **deferred**: the check keeps reporting at its documented default severity, and the build logs a one-time advisory naming the rule, the configured value, the currently-effective severity, and the release (**2.1.0**) where enforcement starts.
 
 ```kotlin
 structuredCoroutines {
-    dispatchersUnconfined.set("error")   // default is "warning" — deferred until 1.3.0; logs an advisory
+    dispatchersUnconfined.set("error")   // default is "warning" — deferred until 2.1.0; logs an advisory
 }
 ```
 
 ### Opting into strict enforcement now (`severityEnforcement`)
 
-Set `severityEnforcement = "strict"` in the `structuredCoroutines { }` block to opt into immediate enforcement of tightened checks now, ahead of 1.3.0:
+Set `severityEnforcement = "strict"` in the `structuredCoroutines { }` block to opt into immediate enforcement of tightened checks now, ahead of 2.1.0:
 
 ```kotlin
 structuredCoroutines {
     severityEnforcement = "strict"
-    dispatchersUnconfined.set("error")   // enforced immediately instead of waiting for 1.3.0
+    dispatchersUnconfined.set("error")   // enforced immediately instead of waiting for 2.1.0
 }
 ```
 
@@ -618,7 +618,7 @@ In the **structured-coroutines** repo root:
 ./gradlew :annotations:publishToMavenLocal :compiler:publishToMavenLocal :gradle-plugin:publishToMavenLocal
 ```
 
-Use the same **version** as in this project (see `gradle.properties` → `PROJECT_VERSION`). Your other project must use that version in the plugin and dependencies.
+Use `PROJECT_VERSION` from the root `gradle.properties` for the Gradle plugin (2.0.0 in this checkout). Use the independent `ANNOTATIONS_VERSION` for the annotations dependency. The published 1.2.2 Gradle plugin cannot be substituted for this checkout’s 2.0.0 build on Kotlin 2.4.21.
 
 ### 2. Create a minimal project
 
@@ -649,8 +649,8 @@ dependencyResolutionManagement {
 
 ```kotlin
 plugins {
-    kotlin("jvm") version "2.3.0"
-    id("io.github.santimattius.structured-coroutines") version "0.3.1"  // Same as PROJECT_VERSION in this repo
+    kotlin("jvm") version "2.4.21"
+    id("io.github.santimattius.structured-coroutines") version "2.0.0"  // PROJECT_VERSION, built locally
 }
 
 kotlin {
@@ -658,7 +658,7 @@ kotlin {
 }
 
 dependencies {
-    implementation("io.github.santimattius:structured-coroutines-annotations:0.3.1")
+    implementation("io.github.santimattius:structured-coroutines-annotations:1.2.2") // ANNOTATIONS_VERSION
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
 }
 ```
