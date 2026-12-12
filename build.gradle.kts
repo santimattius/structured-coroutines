@@ -92,7 +92,8 @@ tasks.register("publishToMavenLocal") {
     group = "publishing"
     description = "Publishes repository artifacts, including the legacy Detekt rules, to Maven Local"
     dependsOn(detektBuild.task(":detekt-rules:publishToMavenLocal"))
-    dependsOn(subprojects.map { subproject -> subproject.tasks.matching { it.name == name } })
+    val aggregateName = name
+    dependsOn(subprojects.map { subproject -> subproject.tasks.matching { it.name == aggregateName } })
 }
 
 // Run tests for all modules that have unit tests (excludes :sample, which fails compilation by design)
