@@ -49,6 +49,39 @@ class RememberScopeForInitDetectorTest {
     }
 
     @Test
+    fun warnsOnQualifiedScopeLaunchInComposableBody() {
+        val code =
+            """
+            package test
+
+            import androidx.compose.runtime.Composable
+            import kotlinx.coroutines.launch
+
+            class Vm {
+                fun load() {}
+            }
+
+            @Composable
+            fun Screen(vm: Vm) {
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                scope.launch { vm.load() }
+            }
+            """.trimIndent()
+
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.composeScopeAndEffects().toTypedArray(),
+                TestFiles.kotlin(code).indented(),
+            )
+            .issues(RememberScopeForInitDetector.ISSUE)
+            .allowMissingSdk()
+            .skipTestModes(TestMode.PARENTHESIZED)
+            .run()
+            .expectWarningCount(1)
+            .expectContains("[COMPOSE_002]")
+    }
+
+    @Test
     fun cleanWhenLaunchInsideOnClick() {
         val code =
             """

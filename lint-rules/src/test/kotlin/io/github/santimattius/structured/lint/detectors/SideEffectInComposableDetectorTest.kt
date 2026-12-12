@@ -78,6 +78,38 @@ class SideEffectInComposableDetectorTest {
     }
 
     @Test
+    fun cleanWhenCallInsideAliasedLaunchedEffect() {
+        val code =
+            """
+            package test
+
+            import androidx.compose.runtime.Composable
+            import androidx.compose.runtime.LaunchedEffect as Effect
+
+            object Analytics {
+                fun logScreen(name: String) {}
+            }
+
+            @Composable
+            fun HomeScreen() {
+                Effect(Unit) {
+                    Analytics.logScreen("home")
+                }
+            }
+            """.trimIndent()
+
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.composeScopeAndEffects().toTypedArray(),
+                TestFiles.kotlin(code).indented(),
+            )
+            .issues(SideEffectInComposableDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectClean()
+    }
+
+    @Test
     fun cleanWhenSuppressLintPresent() {
         val code =
             """

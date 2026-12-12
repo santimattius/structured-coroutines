@@ -105,13 +105,20 @@ object ComposePsiUtils {
         isInsideComposeEffectBlock(element) || isInsideEventHandlerLambda(element)
 
     fun isInsideComposeEffectBlock(element: KtElement): Boolean {
+        val ktFile = element.containingFile as? KtFile
+        val effectNames = buildSet {
+            addAll(composeEffectCalls)
+            composeEffectCalls.forEach { name ->
+                ktFile?.aliasNamesFor("androidx.compose.runtime.$name")?.let(::addAll)
+            }
+        }
         var current: KtElement? = element
         while (current != null) {
             val lambda = current.getParentOfType<KtLambdaExpression>(strict = true)
             if (lambda != null) {
                 val call = lambda.getParentOfType<KtCallExpression>(strict = false)
                 val callee = call?.calleeExpression?.text
-                if (callee in composeEffectCalls) return true
+                if (callee in effectNames) return true
             }
             current = current.parent as? KtElement
         }
