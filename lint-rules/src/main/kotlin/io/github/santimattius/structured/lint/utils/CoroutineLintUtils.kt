@@ -264,12 +264,29 @@ object CoroutineLintUtils {
     /**
      * Checks if a UCallExpression uses Dispatchers.Unconfined.
      */
-    fun usesUnconfinedDispatcher(call: UCallExpression): Boolean {
-        val arguments = call.valueArguments
-        for (arg in arguments) {
-            if (isKotlinxUnconfinedReference(arg)) return true
-        }
-        return false
+    fun usesUnconfinedDispatcher(call: UCallExpression): Boolean =
+        call.valueArguments.any { arg -> arg !is ULambdaExpression && containsUnconfinedReference(arg) }
+
+    /**
+     * Searches a context argument, including composed contexts such as
+     * `Dispatchers.Unconfined + SupervisorJob()`, without entering lambda bodies.
+     */
+    private fun containsUnconfinedReference(argument: UExpression): Boolean {
+        var found = false
+        argument.accept(object : org.jetbrains.uast.visitor.AbstractUastVisitor() {
+            override fun visitLambdaExpression(node: ULambdaExpression): Boolean = true
+
+            override fun visitQualifiedReferenceExpression(node: UQualifiedReferenceExpression): Boolean {
+                if (isKotlinxUnconfinedReference(node)) found = true
+                return found
+            }
+
+            override fun visitSimpleNameReferenceExpression(node: USimpleNameReferenceExpression): Boolean {
+                if (isKotlinxUnconfinedReference(node)) found = true
+                return found
+            }
+        })
+        return found
     }
 
     /**
