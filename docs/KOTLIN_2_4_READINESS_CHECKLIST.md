@@ -4,7 +4,7 @@
 > after isolating the detekt rules in the `detekt-legacy` included build, which keeps them on
 > Kotlin 2.4.0 / detekt 1.23.8. The FIR items below were fixed by migrating to
 > `FirNamedFunctionChecker`. Detekt 2.0 (#105) and Android Lint 32.x (#184) remain separate.
-> The table below is kept as history.
+> The table below is kept as history; see [KOTLIN_2_5_READINESS_CHECKLIST.md](KOTLIN_2_5_READINESS_CHECKLIST.md) for the next bump.
 
 Tracked thresholds that must all be met before the production `kotlin` catalog
 ref in `gradle/libs.versions.toml` can move to Kotlin 2.4.20+ (targeted for

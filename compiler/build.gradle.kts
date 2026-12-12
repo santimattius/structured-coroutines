@@ -10,7 +10,7 @@ plugins {
 // test-scope-only `forward-compat-kotlin` coordinate (Kotlin 2.5.0) while KGP
 // itself, the production `kotlin` catalog ref, and `compileKotlin`/`test` stay
 // pinned at 2.4.21. Isolated classpath — does not affect any other source set or task.
-// See docs/KOTLIN_2_4_READINESS_CHECKLIST.md for the bump criteria.
+// See docs/KOTLIN_2_5_READINESS_CHECKLIST.md for the bump criteria.
 // ──────────────────────────────────────────────────────────────────────────
 sourceSets {
     create("forwardCompatTest") {

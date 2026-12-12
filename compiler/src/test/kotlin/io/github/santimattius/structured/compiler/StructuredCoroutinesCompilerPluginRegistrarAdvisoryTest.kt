@@ -31,8 +31,7 @@ class StructuredCoroutinesCompilerPluginRegistrarAdvisoryTest {
 
     /**
      * The registrar reports via [CompilerConfiguration.report] (org.jetbrains.kotlin.cli), which
-     * writes into the compilation's [org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector]
-     * (auto-created on first access), not directly into a [org.jetbrains.kotlin.cli.common.messages.MessageCollector] —
+     * writes into the configuration's diagnostics collector, not directly into a [org.jetbrains.kotlin.cli.common.messages.MessageCollector] —
      * the latter is only populated when the full compiler pipeline later flushes the collector.
      */
     private fun registerAndCollect(options: Map<String, String>): List<KtDiagnosticWithoutSource> {

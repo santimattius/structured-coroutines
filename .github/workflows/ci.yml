@@ -67,7 +67,7 @@ jobs:
   # Recompiles the compiler checker sources against the test-scope-only
   # `forward-compat-kotlin` coordinate (Kotlin 2.5.0). Advisory only: a
   # failure here means a future Kotlin bump will need work, but it must
-  # never block this pipeline. See docs/KOTLIN_2_4_READINESS_CHECKLIST.md.
+  # never block this pipeline. See docs/KOTLIN_2_5_READINESS_CHECKLIST.md.
   # ──────────────────────────────────────────────
   forward-compat:
     name: Kotlin forward-compat smoke test (non-blocking)

@@ -2005,6 +2005,10 @@ class StructuredCoroutinesPluginFunctionalTest {
             SeverityGracePeriod.ENFORCING_VERSION in output,
             "Advisory must name the enforcing release, got:\n$output",
         )
+        val advisory = "Structured Coroutines: rule 'loopWithoutYield' is configured to \"error\" but keeps " +
+            "reporting as \"warning\" during the grace period. It will start enforcing \"error\" in version " +
+            "${SeverityGracePeriod.ENFORCING_VERSION}. Set severityEnforcement = \"strict\" to enforce it now."
+        assertEquals(1, output.lineSequence().count { advisory in it }, "Advisory must be rendered exactly once, got:\n$output")
     }
 
     @Test

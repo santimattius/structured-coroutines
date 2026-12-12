@@ -124,7 +124,7 @@ class ScoroutinesCallCheckerExtension(
     override val declarationCheckers: DeclarationCheckers = object : DeclarationCheckers() {
 
         /**
-         * Checkers for simple function declarations.
+         * Checkers for named function declarations.
          */
         override val namedFunctionCheckers: Set<FirNamedFunctionChecker> = setOf(
             // Rule 12: Loops in suspend functions without cooperation point (Best Practice 4.1)

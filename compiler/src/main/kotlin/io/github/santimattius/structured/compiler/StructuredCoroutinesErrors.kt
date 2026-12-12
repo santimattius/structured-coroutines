@@ -108,14 +108,6 @@ object StructuredCoroutinesErrorRenderer : BaseDiagnosticRendererFactory() {
  * 9. [CANCELLATION_EXCEPTION_SWALLOWED] - catch(Exception) must handle CancellationException
  */
 object StructuredCoroutinesErrors {
-    // This compilation-wide warning has no source element; its text is supplied by the registrar.
-    val GRACE_PERIOD_ADVISORY = KtSourcelessDiagnosticFactory(
-        name = "GRACE_PERIOD_ADVISORY",
-        severity = Severity.WARNING,
-        rendererFactory = StructuredCoroutinesErrorRenderer
-    )
-
-
     // ============================================================
     // Core Structured Concurrency Rules
     // ============================================================
@@ -442,6 +434,22 @@ object StructuredCoroutinesErrors {
         severity = Severity.WARNING,
         defaultPositioningStrategy = SourceElementPositioningStrategies.CALL_ELEMENT_WITH_DOT,
         psiType = KtElement::class,
+        rendererFactory = StructuredCoroutinesErrorRenderer
+    )
+
+    // ============================================================
+    // Compilation-wide advisories (#68, ADR-7)
+    // ============================================================
+
+    /**
+     * Grace-period advisory naming every rule in [PluginConfiguration.deferredTightenings].
+     * Reported once per compilation by the plugin registrar, so it has no source element;
+     * the registrar supplies the full text, rendered through a passthrough template.
+     * Not a rule diagnostic.
+     */
+    val GRACE_PERIOD_ADVISORY = KtSourcelessDiagnosticFactory(
+        name = "GRACE_PERIOD_ADVISORY",
+        severity = Severity.WARNING,
         rendererFactory = StructuredCoroutinesErrorRenderer
     )
 
