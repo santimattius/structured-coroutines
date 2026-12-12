@@ -33,11 +33,9 @@ apiValidation {
             "annotations",
             "compiler",
             "gradle-plugin",
-            "detekt-rules",
             "lint-rules",
             "intellij-plugin",
             "sample",
-            "sample-detekt",
             "runtime-benchmark",
         )
     )
@@ -87,13 +85,24 @@ allprojects {
     }
 }
 
+val detektBuild = gradle.includedBuild("detekt-legacy")
+
+// Task selection does not walk included builds. Keep the root entry point publishing Detekt too.
+tasks.register("publishToMavenLocal") {
+    group = "publishing"
+    description = "Publishes repository artifacts, including the legacy Detekt rules, to Maven Local"
+    dependsOn(detektBuild.task(":detekt-rules:publishToMavenLocal"))
+    val aggregateName = name
+    dependsOn(subprojects.map { subproject -> subproject.tasks.matching { it.name == aggregateName } })
+}
+
 // Run tests for all modules that have unit tests (excludes :sample, which fails compilation by design)
 tasks.register("testAll") {
     group = "verification"
     description = "Runs tests in compiler, detekt-rules, gradle-plugin, lint-rules, intellij-plugin (excludes sample)"
     dependsOn(
         ":compiler:test",
-        ":detekt-rules:test",
+        detektBuild.task(":detekt-rules:test"),
         ":gradle-plugin:test",
         ":lint-rules:test",
         ":intellij-plugin:test",
@@ -138,7 +147,7 @@ tasks.register("publishToMavenCentral") {
     description = "Publishes PROJECT_VERSION toolkit artifacts to Maven Central"
     dependsOn(
         ":compiler:publishToMavenCentral",
-        ":detekt-rules:publishToMavenCentral",
+        detektBuild.task(":detekt-rules:publishToMavenCentral"),
         ":gradle-plugin:publishToMavenCentral",
     )
 }

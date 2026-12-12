@@ -42,13 +42,13 @@ cd structured-coroutines
 ./gradlew test
 
 # Core modules only (matches CI)
-./gradlew :compiler:test :detekt-rules:test :lint-rules:test
+./gradlew :compiler:test :detekt-legacy:detekt-rules:test :lint-rules:test
 
 # IntelliJ plugin compilation (matches CI)
 ./gradlew :intellij-plugin:compileKotlin :intellij-plugin:instrumentCode
 
 # Detekt sample validation
-./gradlew :sample-detekt:detekt
+./gradlew -p detekt-legacy :sample-detekt:detekt
 ```
 
 ## Project Structure

@@ -1,5 +1,5 @@
 # Detekt config for sample-detekt: validates structured-coroutines rules.
-# Run: ./gradlew :sample-detekt:detekt
+# Run: ./gradlew -p detekt-legacy :sample-detekt:detekt
 # Expected: findings from each structured-coroutines rule (see README in sample-detekt).
 
 # Disable default rules that would fire on intentional example code

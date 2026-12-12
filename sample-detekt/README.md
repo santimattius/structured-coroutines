@@ -12,7 +12,7 @@ This module contains **intentional violations** of the [structured-coroutines De
 From the project root:
 
 ```bash
-./gradlew :sample-detekt:detekt
+./gradlew -p detekt-legacy :sample-detekt:detekt
 ```
 
 You should see **53 findings** from the `structured-coroutines` rule set (the build is configured not to fail; see below). Additional default Detekt rules (e.g. `WildcardImport`, `MagicNumber`) may also appear on sample code.
@@ -81,7 +81,7 @@ You should see **53 findings** from the `structured-coroutines` rule set (the bu
 ## Configuration
 
 - **detekt.yml** in this directory enables all `structured-coroutines` rules and disables a few default Detekt rules that would also fire on the example code (`TooGenericExceptionCaught`, `MatchingDeclarationName`, `UnusedPrivateProperty`).
-- **ignoreFailures = true** so that `./gradlew build` does not fail on this module; run `:sample-detekt:detekt` to see the report.
+- **ignoreFailures = true** so that findings in these intentionally bad examples do not fail the analysis task; run `./gradlew -p detekt-legacy :sample-detekt:detekt` with JDK 17 to see the report.
 
 ## Relation to `sample/`
 

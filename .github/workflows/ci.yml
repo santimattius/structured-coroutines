@@ -42,7 +42,7 @@ jobs:
         run: ./gradlew publishToMavenLocal --no-daemon
 
       - name: Run tests
-        run: ./gradlew :compiler:test :detekt-rules:test :lint-rules:test :runtime:jvmTest :runtime:jsTest :runtime:linuxX64Test :runtime-test:jvmTest :runtime-test:jsTest :runtime-test:linuxX64Test :runtime-test-junit4:test :runtime-tracing:jvmTest --no-daemon
+        run: ./gradlew :compiler:test :lint-rules:test :runtime:jvmTest :runtime:jsTest :runtime:linuxX64Test :runtime-test:jvmTest :runtime-test:jsTest :runtime-test:linuxX64Test :runtime-test-junit4:test :runtime-tracing:jvmTest --no-daemon
 
       - name: Check :runtime, :runtime-test and :runtime-tracing binary compatibility (advisory)
         # :runtime is on the @ExperimentalStructuredCoroutines-gated 0.x line — an ABI diff is
@@ -50,6 +50,17 @@ jobs:
         # experimental gate is removed (see build.gradle.kts apiValidation comment).
         run: ./gradlew :runtime:apiCheck :runtime-test:apiCheck :runtime-test-junit4:apiCheck :runtime-tracing:apiCheck --no-daemon
         continue-on-error: true
+
+      - name: Set up JDK 17 for legacy Detekt
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: "17"
+
+      - name: Test legacy Detekt and verify sample findings
+        run: |
+          ./gradlew -p detekt-legacy :detekt-rules:test :sample-detekt:detekt :sample-detekt:detektMain --no-daemon
+          python3 sample-detekt/check-findings.py sample-detekt/build/reports/detekt/detekt.xml sample-detekt/build/reports/detekt/main.xml
 
   # ──────────────────────────────────────────────
   # Kotlin forward-compat smoke signal (readiness only)

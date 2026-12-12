@@ -690,7 +690,7 @@ suspend fun good3(): Int = supervisorScope {
 The **sample-detekt** module contains one intentional violation per rule so you can confirm that each rule runs correctly. From the project root:
 
 ```bash
-./gradlew :sample-detekt:detekt
+./gradlew -p detekt-legacy :sample-detekt:detekt
 ```
 
 You should see 19 findings from the `structured-coroutines` rule set. See [sample-detekt/README.md](../sample-detekt/README.md) for the list of example files and expected findings.
@@ -751,7 +751,7 @@ structured_coroutines:   # underscore
 ### 3. Repositories
 
 - **Published artifact:** the project (or its `buildscript`/plugin management) must have `mavenCentral()` so the dependency can be resolved.
-- **Local build:** from this repo run `./gradlew :detekt-rules:publishToMavenLocal`. In the other project add `mavenLocal()` and use the same version as in this repo’s `gradle.properties` (`PROJECT_VERSION`):
+- **Local build:** from this repo run `./gradlew :detekt-legacy:detekt-rules:publishToMavenLocal`. In the other project add `mavenLocal()` and use the same version as in this repo’s `gradle.properties` (`PROJECT_VERSION`):
 
 ```kotlin
 // settings.gradle.kts (or build.gradle.kts)

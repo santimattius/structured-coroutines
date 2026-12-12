@@ -25,6 +25,20 @@ tasks.withType<Test> {
 }
 
 mavenPublishing {
+    // The plugin checks Gradle properties, not the inherited publication defaults.
+    // Configure those defaults explicitly without duplicating an explicit plugin opt-in.
+    if (!providers.gradleProperty("mavenCentralPublishing").isPresent &&
+        !providers.gradleProperty("SONATYPE_HOST").isPresent &&
+        property("mavenCentralPublishing").toString().toBoolean()
+    ) {
+        publishToMavenCentral()
+    }
+    if (!providers.gradleProperty("signAllPublications").isPresent &&
+        !providers.gradleProperty("RELEASE_SIGNING_ENABLED").isPresent &&
+        property("signAllPublications").toString().toBoolean()
+    ) {
+        signAllPublications()
+    }
     coordinates(
         groupId = project.group.toString(),
         artifactId = "structured-coroutines-detekt-rules",
