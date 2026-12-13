@@ -35,5 +35,7 @@ class StructuredCoroutinesRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET
         RuleV2Provider { DirectComposableSideEffectRule() },
         RuleV2Provider { DirectLifecycleCollectionRule() },
         RuleV2Provider { AndroidCollectAsStateRule() },
+        RuleV2Provider { BlockingOnWrongDispatcherRule() },
+        RuleV2Provider { RealDelayInTestRule() },
     )
 }

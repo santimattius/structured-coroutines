@@ -22,7 +22,7 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `CONCUR_003` | Partial | `structured-coroutines:sequential-async-await`: immediate `async { … }.await()`; not dependency analysis between separate tasks. |
 | `RUNBLOCK_001` | Partial | `structured-coroutines:redundant-launch-in-coroutine-scope`: a sole directly invoked `launch` inside an explicit `coroutineScope` lambda. |
 | `RUNBLOCK_002` | Partial | `structured-coroutines:run-blocking-in-suspend`: direct `runBlocking` in the body of a named suspend function, excluding nested lambdas or other declarations. |
-| `DISPATCH_001` | Pending | A known blocking call in a syntactically explicit context; not effective dispatcher analysis. |
+| `DISPATCH_001` | Partial | `structured-coroutines:blocking-on-wrong-dispatcher`: explicitly identifiable Java `Thread.sleep` directly in `withContext` using known `Dispatchers.Main` or `Default`. No inferred dispatchers or blocking calls. |
 | `CONCUR_004` | Partial | `structured-coroutines:redundant-with-context`: a direct nested `withContext` using the same explicitly identifiable standard dispatcher. No inferred binding, composed context, or indirect nesting. |
 | `BACKEND_002` | Pending | Direct MDC use across an explicit context switch with no visible `MDCContext`. |
 | `BACKEND_001` | Pending | A known blocking call in explicit coroutine code; not transitive blocking. |
@@ -34,7 +34,7 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `CANCEL_006` | Pending | A local timeout-handling hint; code outside this file may handle the timeout. |
 | `EXCEPT_002` | Partial | `structured-coroutines:cancellation-exception-subclass`: direct inheritance from an explicitly identifiable Kotlin, kotlinx.coroutines or Java `CancellationException`. No transitive ancestry or typealias expansion. |
 | `EXCEPT_004` | Partial | `structured-coroutines:misplaced-coroutine-catch`: a local immutable async child immediately followed by an inner `try` that only awaits that child and an explicit empty general catch. No indirect child, non-empty catch, or join analysis. |
-| `TEST_001` | Pending | Known `@Test` and visible real `delay` inside `runBlocking`; not scheduler ownership. |
+| `TEST_001` | Partial | `structured-coroutines:real-delay-in-test`: a direct, explicitly identifiable `delay` in default-context `runBlocking` under a recognized test annotation. Reports the delay itself, while TEST_004 reports the wrapper. |
 | `TEST_004` | Partial | `structured-coroutines:run-blocking-instead-of-run-test`: a direct `runBlocking` call in a known Kotlin Test, JUnit 4 or JUnit Jupiter `@Test` function body. No nested or indirect calls. |
 | `TEST_005` | Pending | An explicit dispatcher literal in a class; not inferred dependency injection. |
 | `CHANNEL_001` | Pending | An unescaped channel declaration with no local close in straight-line code. |
