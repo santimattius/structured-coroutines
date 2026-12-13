@@ -80,8 +80,20 @@ class StateInWithEagerlyStrategyDetectorTest {
             }
         """.trimIndent()
 
+        // Mirror android.annotation.SuppressLint: it targets FIELD but not PROPERTY, so Kotlin places it
+        // on the backing field. Without this @Target, newer Kotlin UAST keeps it on the property only.
         val androidAnnotation = """
             package android.annotation
+
+            @Target(
+                AnnotationTarget.CLASS,
+                AnnotationTarget.FIELD,
+                AnnotationTarget.FUNCTION,
+                AnnotationTarget.VALUE_PARAMETER,
+                AnnotationTarget.CONSTRUCTOR,
+                AnnotationTarget.LOCAL_VARIABLE,
+            )
+            @Retention(AnnotationRetention.BINARY)
             annotation class SuppressLint(vararg val value: String)
         """.trimIndent()
 

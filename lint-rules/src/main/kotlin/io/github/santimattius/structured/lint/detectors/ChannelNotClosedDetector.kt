@@ -14,6 +14,7 @@ import com.android.tools.lint.detector.api.*
 import com.android.tools.lint.detector.api.Category
 import com.android.tools.lint.detector.api.Severity
 import io.github.santimattius.structured.lint.utils.LintDocUrl
+import io.github.santimattius.structured.lint.utils.CoroutineLintUtils
 import org.jetbrains.uast.*
 import org.jetbrains.uast.visitor.AbstractUastVisitor
 
@@ -97,13 +98,17 @@ class ChannelNotClosedDetector : Detector(), SourceCodeScanner {
         while (current != null) {
             if (current is UVariable) {
                 val initializer = current.uastInitializer
-                if (initializer == call || isSameExpression(initializer, call)) {
+                if (initializer == call || isSameExpression(initializer, call) ||
+                    initializer?.unwrapToFinalCall() == call
+                ) {
                     return current.name
                 }
             }
             if (current is UBinaryExpression && current.operator.text == "=") {
                 val right = current.rightOperand
-                if (right == call || isSameExpression(right, call)) {
+                if (right == call || isSameExpression(right, call) ||
+                    right.unwrapToFinalCall() == call
+                ) {
                     val left = current.leftOperand
                     if (left is UReferenceExpression) {
                         return left.asSourceString()
@@ -114,6 +119,8 @@ class ChannelNotClosedDetector : Detector(), SourceCodeScanner {
         }
         return null
     }
+
+    private fun UExpression.unwrapToFinalCall(): UExpression = CoroutineLintUtils.unwrapToSelector(this)
 
     private fun isSameExpression(a: UExpression?, b: UCallExpression): Boolean {
         if (a == null) return false

@@ -78,4 +78,79 @@ class DispatchersUnconfinedDetectorTest {
             .run()
             .expectClean()
     }
+
+    @Test
+    fun `detects fully qualified Dispatchers Unconfined with whitespace`() {
+        val code = """
+            package test
+
+            import kotlinx.coroutines.*
+
+            fun test(scope: CoroutineScope) {
+                scope.launch(kotlinx.coroutines.Dispatchers . Unconfined) { }
+            }
+        """.trimIndent()
+
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.all().toTypedArray(),
+                TestFiles.kotlin(code).indented()
+            )
+            .issues(DispatchersUnconfinedDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectWarningCount(1)
+    }
+
+    @Test
+    fun `detects Dispatchers Unconfined inside a composed context`() {
+        val code = """
+            package test
+
+            import kotlinx.coroutines.*
+
+            fun test(scope: CoroutineScope, job: Job) {
+                scope.launch(Dispatchers.Unconfined + job) { }
+            }
+        """.trimIndent()
+
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.all().toTypedArray(),
+                TestFiles.kotlin(code).indented()
+            )
+            .issues(DispatchersUnconfinedDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectWarningCount(1)
+    }
+
+    @Test
+    fun `does not detect Unconfined from a different Dispatchers object`() {
+        val fake = """
+            package fake
+            object Dispatchers { object Unconfined }
+        """.trimIndent()
+        val code = """
+            package test
+
+            import kotlinx.coroutines.*
+            import fake.Dispatchers
+
+            fun test(scope: CoroutineScope) {
+                scope.launch(Dispatchers.Unconfined) { }
+            }
+        """.trimIndent()
+
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.all().toTypedArray(),
+                TestFiles.kotlin(fake).indented(),
+                TestFiles.kotlin(code).indented()
+            )
+            .issues(DispatchersUnconfinedDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectClean()
+    }
 }

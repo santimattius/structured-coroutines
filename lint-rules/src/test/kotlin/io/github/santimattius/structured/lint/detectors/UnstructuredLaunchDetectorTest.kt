@@ -152,6 +152,99 @@ class UnstructuredLaunchDetectorTest {
     }
 
     @Test
+    fun `accepts qualified Compose scope inline and in a local variable`() {
+        val code = """
+            package test
+
+            import kotlinx.coroutines.launch
+
+            fun start() {
+                androidx.compose.runtime.rememberCoroutineScope().launch { }
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                scope.launch { }
+            }
+        """.trimIndent()
+
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.coroutinesOnly().toTypedArray(),
+                TestFiles.kotlin(LintTestStubs.composeRuntime).indented(),
+                TestFiles.kotlin(code).indented()
+            )
+            .issues(UnstructuredLaunchDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectClean()
+    }
+
+    @Test
+    fun `accepts qualified Compose scope captured by a nested local function`() {
+        val code = """
+            package test
+
+            import kotlinx.coroutines.async
+            import kotlinx.coroutines.launch
+
+            fun start(): () -> Unit {
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                fun outer() {
+                    fun inner() {
+                        scope.launch { }
+                        scope.async { 1 }
+                    }
+                    inner()
+                }
+                return { outer() }
+            }
+        """.trimIndent()
+
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.coroutinesOnly().toTypedArray(),
+                TestFiles.kotlin(LintTestStubs.composeRuntime).indented(),
+                TestFiles.kotlin(code).indented()
+            )
+            .issues(UnstructuredLaunchDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectClean()
+    }
+
+    @Test
+    fun `does not exempt a similarly named factory outside the Compose package`() {
+        val factory = """
+            package androidx.compose.runtime.custom
+
+            import kotlinx.coroutines.CoroutineScope
+
+            fun rememberCoroutineScope(): CoroutineScope = error("stub")
+        """.trimIndent()
+        val code = """
+            package test
+
+            import androidx.compose.runtime.custom.rememberCoroutineScope
+            import kotlinx.coroutines.launch
+
+            fun start() {
+                rememberCoroutineScope().launch { }
+                val scope = rememberCoroutineScope()
+                scope.launch { }
+            }
+        """.trimIndent()
+
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.coroutinesOnly().toTypedArray(),
+                TestFiles.kotlin(factory).indented(),
+                TestFiles.kotlin(code).indented()
+            )
+            .issues(UnstructuredLaunchDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectErrorCount(2)
+    }
+
+    @Test
     fun `does not flag rememberCoroutineScope captured into lambda`() {
         val code = """
             package test

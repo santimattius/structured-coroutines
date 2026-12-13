@@ -7,6 +7,7 @@
 
 package io.github.santimattius.structured.lint.detectors
 
+import org.jetbrains.kotlin.psi.psiUtil.getQualifiedExpressionForSelectorOrThis
 import com.android.tools.lint.detector.api.Category
 import com.android.tools.lint.detector.api.Detector
 import com.android.tools.lint.detector.api.Implementation
@@ -69,7 +70,7 @@ class RunBlockingInsteadOfRunTestDetector : Detector(), SourceCodeScanner {
         if (!ktFile.importsKotlinxCoroutines()) return
 
         val enclosing = ktCall.getParentOfType<KtNamedFunction>(strict = false) ?: return
-        if (enclosing.bodyExpression !== ktCall) return
+        if (enclosing.bodyExpression !== ktCall.getQualifiedExpressionForSelectorOrThis()) return
         if (!enclosing.hasShortNameTestAnnotation()) return
 
         val lambdaBody = getLambdaBody(node) ?: return

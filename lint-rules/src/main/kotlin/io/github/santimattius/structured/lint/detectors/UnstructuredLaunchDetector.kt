@@ -92,7 +92,7 @@ class UnstructuredLaunchDetector : Detector(), SourceCodeScanner {
         // Skip if already caught by other detectors
         if (CoroutineLintUtils.isGlobalScopeCall(node)) return
         if (CoroutineLintUtils.isInlineCoroutineScopeCreation(node)) return
-        if (CoroutineLintUtils.isFrameworkScopeCall(node, followLocalFunctions = true)) return
+        if (CoroutineLintUtils.isFrameworkScopeCall(node, followLocalFunctions = true, requireResolvedScopeFactory = true)) return
 
         // Check if this is inside a structured builder (coroutineScope, supervisorScope)
         if (isInsideStructuredBuilder(node)) return

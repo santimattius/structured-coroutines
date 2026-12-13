@@ -12,9 +12,12 @@ package io.github.santimattius.structured.lint.utils
 import com.android.tools.lint.detector.api.JavaContext
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiMethod
+import com.intellij.psi.PsiModifier
 import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.psi.KtBlockExpression
 import org.jetbrains.kotlin.psi.KtCallExpression
+import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
+import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtParenthesizedExpression
@@ -86,6 +89,12 @@ object CoroutineLintUtils {
     fun isFrameworkScopeCall(
         call: UCallExpression,
         followLocalFunctions: Boolean = false,
+        /**
+         * When true, a scope created by a function only counts if it is the resolved
+         * `androidx.compose.runtime.rememberCoroutineScope`; other [FRAMEWORK_SCOPE_FUNCTIONS] names are
+         * not accepted, and a call that does not resolve is not treated as a framework scope.
+         */
+        requireResolvedScopeFactory: Boolean = false,
     ): Boolean {
         // Unwrap parenthesized expressions first.
         // Lint's TestMode.PARENTHESIZED wraps receivers in UParenthesizedExpression, e.g.
@@ -109,27 +118,46 @@ object CoroutineLintUtils {
             }
         }
 
-        // Check function-based scopes (rememberCoroutineScope().launch {}) via UAST
-        if (receiver is UCallExpression) {
-            if (receiver.methodName in FRAMEWORK_SCOPE_FUNCTIONS) return true
-        }
-
-        // PSI-based fallback via the receiver's underlying PSI element.
-        // More reliable than inspecting call.sourcePsi whose exact type varies across
-        // UAST/Lint versions (it may be KtCallExpression, KtDotQualifiedExpression, etc.).
-        //
-        // Handles:
-        //   rememberCoroutineScope().launch { }      → receiverPsi is KtCallExpression
-        //   val scope = rememberCoroutineScope(); scope.launch { } → receiverPsi is KtNameReferenceExpression
         val receiverPsi = receiver?.sourcePsi
-        if (receiverPsi is KtCallExpression) {
-            if (receiverPsi.calleeExpression?.text in FRAMEWORK_SCOPE_FUNCTIONS) return true
+        if (requireResolvedScopeFactory) {
+            val factory = when (receiver) {
+                is UCallExpression -> receiver
+                is UQualifiedReferenceExpression -> receiver.selector as? UCallExpression
+                else -> null
+            }
+            if (factory.isComposeScopeFactory() || receiverPsi.isResolvedComposeScopeInitializer()) return true
+        } else {
+            // Keep the existing name-based behavior for callers that do not opt into symbol resolution.
+            if (receiver is UCallExpression && receiver.methodName in FRAMEWORK_SCOPE_FUNCTIONS) return true
+            if (receiverPsi is KtCallExpression &&
+                receiverPsi.calleeExpression?.text in FRAMEWORK_SCOPE_FUNCTIONS
+            ) return true
         }
-        if (receiverPsi is KtNameReferenceExpression) {
-            if (isLocalVarInitializedFromFrameworkScope(receiverPsi, followLocalFunctions)) return true
+        return receiverPsi is KtNameReferenceExpression && isLocalVarInitializedFromFrameworkScope(
+            receiverPsi,
+            followLocalFunctions,
+            requireResolvedScopeFactory,
+        )
+    }
+
+    private fun PsiElement?.isResolvedComposeScopeInitializer(): Boolean {
+        val selector = if (this is KtDotQualifiedExpression) selectorExpression else this
+        return (selector as? KtCallExpression).toUElementOfType<UCallExpression>().isComposeScopeFactory()
+    }
+
+    private fun UCallExpression?.isComposeScopeFactory(): Boolean {
+        val method = this?.resolve() ?: return false
+        if (method.name != "rememberCoroutineScope") return false
+
+        val declaration = method.navigationElement as? KtNamedFunction
+        if (declaration != null) {
+            return (declaration.parent as? KtFile)?.packageFqName?.asString() == "androidx.compose.runtime"
         }
 
-        return false
+        // Compiled top-level Kotlin functions resolve to static methods on their file facade.
+        val owner = method.containingClass?.qualifiedName ?: return false
+        return method.hasModifierProperty(PsiModifier.STATIC) && owner.endsWith("Kt") &&
+            owner.substringBeforeLast('.') == "androidx.compose.runtime"
     }
 
     /**
@@ -141,6 +169,7 @@ object CoroutineLintUtils {
     private fun isLocalVarInitializedFromFrameworkScope(
         reference: KtNameReferenceExpression,
         followLocalFunctions: Boolean,
+        requireResolvedScopeFactory: Boolean,
     ): Boolean {
         val name = reference.getReferencedName()
         var current: PsiElement? = reference.parent
@@ -152,6 +181,7 @@ object CoroutineLintUtils {
                     // wrapped as KtParenthesizedExpression (e.g. `val scope = (rememberCoroutineScope())`)
                     var init = property.initializer
                     while (init is KtParenthesizedExpression) init = init.expression
+                    if (requireResolvedScopeFactory) return init.isResolvedComposeScopeInitializer()
                     val initializer = init as? KtCallExpression ?: return false
                     return initializer.calleeExpression?.text in FRAMEWORK_SCOPE_FUNCTIONS
                 }
@@ -213,18 +243,64 @@ object CoroutineLintUtils {
     }
 
     /**
-     * Checks if a UCallExpression uses Dispatchers.Unconfined.
+     * Strips parentheses and qualifiers down to the final selector, so `(a.b.c())` becomes `c()`.
+     * Lint test modes and real code both wrap calls this way; every detector should use this one rule.
      */
-    fun usesUnconfinedDispatcher(call: UCallExpression): Boolean {
-        val arguments = call.valueArguments
-        for (arg in arguments) {
-            val argSource = arg.asSourceString()
-            if (argSource.contains("Dispatchers.Unconfined") || 
-                argSource.contains("Dispatchers.UNCONFINED")) {
-                return true
+    fun unwrapToSelector(expression: UExpression): UExpression {
+        var e = expression
+        while (true) {
+            e = when (e) {
+                is UParenthesizedExpression -> e.expression
+                is UQualifiedReferenceExpression -> e.selector
+                else -> return e
             }
         }
-        return false
+    }
+
+    /**
+     * True when [arg] resolves to `kotlinx.coroutines.Dispatchers.Unconfined`.
+     *
+     * The real library declares it as a property, which resolves to its backing field or its
+     * `getUnconfined()` getter. The test stubs declare it as a nested `object`, which resolves to a class.
+     */
+    private fun isKotlinxUnconfinedReference(arg: UExpression): Boolean {
+        val ref = unwrapToSelector(arg) as? UResolvable ?: return false
+        val target = ref.resolve()
+        val owner = when (target) {
+            is com.intellij.psi.PsiField -> target.containingClass.takeIf { target.name == "Unconfined" }
+            is PsiMethod -> target.containingClass.takeIf { target.name == "getUnconfined" }
+            is com.intellij.psi.PsiClass -> target.containingClass.takeIf { target.name == "Unconfined" }
+            else -> null
+        }
+        return owner?.qualifiedName == "kotlinx.coroutines.Dispatchers"
+    }
+
+    /**
+     * Checks if a UCallExpression uses Dispatchers.Unconfined.
+     */
+    fun usesUnconfinedDispatcher(call: UCallExpression): Boolean =
+        call.valueArguments.any { arg -> arg !is ULambdaExpression && containsUnconfinedReference(arg) }
+
+    /**
+     * Searches a context argument, including composed contexts such as
+     * `Dispatchers.Unconfined + SupervisorJob()`, without entering lambda bodies.
+     */
+    private fun containsUnconfinedReference(argument: UExpression): Boolean {
+        var found = false
+        argument.accept(object : org.jetbrains.uast.visitor.AbstractUastVisitor() {
+            override fun visitLambdaExpression(node: ULambdaExpression): Boolean = true
+
+            override fun visitQualifiedReferenceExpression(node: UQualifiedReferenceExpression): Boolean {
+                if (isKotlinxUnconfinedReference(node)) found = true
+                return found
+            }
+
+            override fun visitSimpleNameReferenceExpression(node: USimpleNameReferenceExpression): Boolean {
+                if (isKotlinxUnconfinedReference(node)) found = true
+                return found
+            }
+        })
+        return found
     }
 
     /**

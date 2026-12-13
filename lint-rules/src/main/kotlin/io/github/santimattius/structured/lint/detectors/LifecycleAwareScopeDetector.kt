@@ -196,7 +196,8 @@ class LifecycleAwareScopeDetector : Detector(), SourceCodeScanner {
                             return super.visitVariable(variable)
                         }
 
-                        val initializer = variable.uastInitializer as? UCallExpression
+                        val initializer = variable.uastInitializer
+                            ?.let(CoroutineLintUtils::unwrapToSelector) as? UCallExpression
                             ?: return super.visitVariable(variable)
 
                         if (initializer.methodName == "CoroutineScope" &&

@@ -51,7 +51,7 @@ class RememberScopeForInitDetector : Detector(), SourceCodeScanner {
 
     override fun visitMethodCall(context: JavaContext, node: UCallExpression, method: com.intellij.psi.PsiMethod) {
         if (AndroidLintUtils.isTestFile(context, node)) return
-        if (!CoroutineLintUtils.isFrameworkScopeCall(node)) return
+        if (!CoroutineLintUtils.isFrameworkScopeCall(node, requireResolvedScopeFactory = true)) return
 
         val ktCall = node.sourcePsi as? KtCallExpression ?: return
         val ktFile = ktCall.containingKtFile

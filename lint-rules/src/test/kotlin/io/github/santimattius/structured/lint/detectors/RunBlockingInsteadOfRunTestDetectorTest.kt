@@ -95,4 +95,31 @@ class RunBlockingInsteadOfRunTestDetectorTest {
             .run()
             .expectClean()
     }
+
+    @JUnitTest
+    fun warnsOnFullyQualifiedRunBlockingBody() {
+        val code =
+            """
+            package test
+
+            import kotlinx.coroutines.*
+
+            annotation class Test
+
+            @Test
+            fun smoke() = kotlinx.coroutines.runBlocking {
+                println(1)
+            }
+            """.trimIndent()
+
+        TestLintTask.lint()
+            .files(
+                *LintTestStubs.coroutinesOnly().toTypedArray(),
+                TestFiles.kotlin(code).indented(),
+            )
+            .issues(RunBlockingInsteadOfRunTestDetector.ISSUE)
+            .allowMissingSdk()
+            .run()
+            .expectWarningCount(1)
+    }
 }
