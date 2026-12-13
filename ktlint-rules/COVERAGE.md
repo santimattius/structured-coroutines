@@ -1,0 +1,82 @@
+# What ktlint can check from the coroutine guide
+
+This inventory includes all 60 codes in the [Coroutine Best Practices guide](../docs/BEST_PRACTICES_COROUTINES.md). It tracks **ktlint 2.0** only. ktlint sees the syntax of a file; it does not resolve symbols or types, follow calls across files, or know a project's Gradle source-set graph. A rule marked **Partial** checks only the case described, not the entire guideline.
+
+## Direct syntax patterns
+
+| Code | ktlint status | Visible pattern |
+| --- | --- | --- |
+| `SCOPE_001` | Implemented | `structured-coroutines:global-scope-usage`: explicit import, alias or qualified `GlobalScope` receiver on `launch` and `async`. |
+| `DISPATCH_003` | Implemented | `structured-coroutines:dispatchers-unconfined`: explicit or qualified `Dispatchers.Unconfined` and direct imports of that property. The rule does not infer production intent. |
+| `DISPATCH_004` | Implemented | `structured-coroutines:job-in-builder-context`: direct `Job()` in the positional context or `context =` argument to `launch`, `async`, or `withContext`. |
+| `EXCEPT_001` | Implemented | `structured-coroutines:job-in-builder-context`: the same context check with `SupervisorJob()`. Composed and indirect job contexts are not checked. |
+
+## Patterns that support partial checks
+
+**Pending** means no ktlint rule is registered for that code yet. For pending entries, the last column describes a candidate pattern, not implemented behavior.
+
+| Code | ktlint status | Candidate local check |
+| --- | --- | --- |
+| `SCOPE_002` | Pending | A discarded `async` expression; not whether an escaping `Deferred` is awaited. |
+| `SCOPE_003` | Pending | A builder called on a newly constructed scope; not arbitrary scope ownership. |
+| `CONCUR_003` | Partial | `structured-coroutines:sequential-async-await`: immediate `async { … }.await()`; not dependency analysis between separate tasks. |
+| `RUNBLOCK_001` | Partial | `structured-coroutines:redundant-launch-in-coroutine-scope`: a sole directly invoked `launch` inside an explicit `coroutineScope` lambda. |
+| `RUNBLOCK_002` | Partial | `structured-coroutines:run-blocking-in-suspend`: direct `runBlocking` in the body of a named suspend function, excluding nested lambdas or other declarations. |
+| `DISPATCH_001` | Pending | A known blocking call in a syntactically explicit context; not effective dispatcher analysis. |
+| `CONCUR_004` | Pending | Nested `withContext` on the same identifiable local dispatcher binding. |
+| `BACKEND_002` | Pending | Direct MDC use across an explicit context switch with no visible `MDCContext`. |
+| `BACKEND_001` | Pending | A known blocking call in explicit coroutine code; not transitive blocking. |
+| `CANCEL_001` | Pending | Obvious loops without a visible cancellation check or suspension point. |
+| `CANCEL_002` | Pending | An obvious repeating loop without visible cancellation cooperation; shares the `CANCEL_001` pattern. |
+| `CANCEL_003` | Pending | An explicit cancellation catch with no visible rethrow; not all-path analysis. |
+| `CANCEL_004` | Pending | A known suspend call in `finally` without a visible `NonCancellable` wrapper. |
+| `CANCEL_005` | Pending | Straight-line use of the same identifiable scope binding after cancellation. |
+| `CANCEL_006` | Pending | A local timeout-handling hint; code outside this file may handle the timeout. |
+| `EXCEPT_002` | Pending | Direct inheritance from `CancellationException`; not transitive ancestry. |
+| `EXCEPT_004` | Pending | A visible structurally attached child awaited or joined under an inner catch. |
+| `TEST_001` | Pending | Known `@Test` and visible real `delay` inside `runBlocking`; not scheduler ownership. |
+| `TEST_004` | Pending | Known `@Test` with a direct `runBlocking` wrapper. |
+| `TEST_005` | Pending | An explicit dispatcher literal in a class; not inferred dependency injection. |
+| `CHANNEL_001` | Pending | An unescaped channel declaration with no local close in straight-line code. |
+| `CHANNEL_002` | Pending | Two explicit `consumeEach` calls on the same identifiable channel binding. |
+| `KMP_003` | Pending | A locally declared `MainScope` and no visible cancellation; not lifecycle ownership. |
+| `CONCUR_001` | Pending | A known `synchronized` call in an explicit suspend context. |
+| `CONCUR_002` | Pending | Direct writes to the same local binding in sibling coroutine builders. |
+| `ARCH_002` | Pending | Direct lifecycle collection with no recognized local lifecycle wrapper. |
+| `COMPOSE_001` | Pending | An explicitly identifiable Flow collection in an Android composable, excluding previews. |
+| `COMPOSE_002` | Pending | A direct launch on a remembered scope in the composable body. |
+| `COMPOSE_003` | Pending | A known side effect called directly in a composable body. |
+| `FLOW_001` | Pending | A known blocking call in an explicitly identified `flow` builder. |
+| `FLOW_005` | Pending | An identifiable local Flow chain without visible `catch`; callers may still handle failure. |
+| `FLOW_006` | Pending | An explicit eager sharing strategy with a recognized lifecycle scope. |
+| `FLOW_007` | Pending | An explicitly orphaned scope passed to `launchIn`. |
+| `FLOW_008` | Pending | A known side effect in an identifiable Flow `map` block. |
+| `FLOW_010` | Pending | Public mutable flow type or direct initializer; not factory-inferred types. |
+| `INTEROP_001` | Pending | A known `suspendCoroutine` callback bridge. |
+| `INTEROP_002` | Pending | Visible listener registration without recognized local cleanup. |
+| `INTEROP_004` | Pending | `get()` on an explicitly typed Future in an explicit suspend context. |
+| `DEBUG_001` | Pending | The absence of an inline name, only under a policy that does not assume inherited names are absent. |
+
+## Not verifiable by ktlint alone
+
+These are guide entries, not lint findings. Implementing one requires evidence not guaranteed by syntax alone or a narrower, explicitly defined policy.
+
+| Code | Missing evidence |
+| --- | --- |
+| `DISPATCH_002` | Effective dispatcher and transitive main-safety. |
+| `CANCEL_007` | Resource ownership and cleanup on every asynchronous exit path. |
+| `TEST_002` | Ownership and controllability of work started outside the test scope. |
+| `TEST_003` | Main replacement through fixtures, extensions and test configuration. |
+| `TEST_006` | Scheduler ownership and the ordering of work relative to assertions. |
+| `KMP_001` | Actual Gradle source-set membership and target availability. |
+| `KMP_002` | Actual Gradle source-set membership, including common test sources. |
+| `SCOPE_004` | Whether failures should cancel siblings or be handled independently. |
+| `DISPATCH_005` | Project dispatcher-injection policy and how a call is tested. |
+| `EXCEPT_003` | Intended exception handling and child-failure propagation. |
+| `ARCH_001` | Module boundaries and architectural ownership; the guide contains several recommendations under this code. |
+| `FLOW_002` | Whether consumers need cold execution, shared state or a stream of events. |
+| `FLOW_003` | Whether cancelling previous work is acceptable for the operation. |
+| `FLOW_004` | Required replay, capacity and backpressure behavior. |
+| `FLOW_009` | Desired concurrency, cancellation and output ordering. |
+| `FLOW_011` | Expected delivery semantics for one-shot events. |
+| `INTEROP_003` | Whether the producer wraps an external listener or emits its own channel values. |
