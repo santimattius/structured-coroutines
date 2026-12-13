@@ -25,3 +25,14 @@ To disable the rule for matching files:
 [*.kt]
 ktlint_structured-coroutines_global-scope-usage = disabled
 ```
+
+## Optional Flow map check
+
+`FLOW_008` is disabled by default. Enable it for matching files without enabling other experimental rules:
+
+```editorconfig
+[*.kt]
+ktlint_structured-coroutines_side-effect-in-flow-map = enabled
+```
+
+This check only reports direct Android logging inside the map transform of a recognized `flowOf` source.

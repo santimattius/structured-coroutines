@@ -55,6 +55,7 @@ lint-tests = { group = "com.android.tools.lint", name = "lint-tests", version.re
 # ktlint
 ktlint-provider = { module = "io.github.ktlint.core:ktlint-cli-ruleset-core", version.ref = "ktlint" }
 ktlint-engine = { module = "io.github.ktlint.core:ktlint-rule-engine-core", version.ref = "ktlint" }
+ktlint-execution = { module = "io.github.ktlint.core:ktlint-rule-engine", version.ref = "ktlint" }
 ktlint-test = { module = "io.github.ktlint.core:ktlint-test", version.ref = "ktlint" }
 
 # Testing

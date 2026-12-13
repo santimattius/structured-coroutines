@@ -50,7 +50,7 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `FLOW_005` | Pending | An identifiable local Flow chain without visible `catch`; callers may still handle failure. |
 | `FLOW_006` | Partial | `structured-coroutines:eager-state-in`: `stateIn` on a direct `flow` or `flowOf` with an explicitly imported `lifecycleScope` or `viewModelScope` and explicit `SharingStarted.Eagerly`. No inference for scopes or Flow receivers. |
 | `FLOW_007` | Partial | `structured-coroutines:unstructured-launch-in`: a recognized `flow` or `flowOf` followed by `launchIn` with explicit `GlobalScope` or an inline `CoroutineScope(...)`. No inferred Flow types or lifecycle ownership. |
-| `FLOW_008` | Pending | A known side effect in an identifiable Flow `map` block. |
+| `FLOW_008` | Partial (opt-in) | `structured-coroutines:side-effect-in-flow-map`: direct Android `Log` calls before the result of `flowOf(...).map { … }`. No arbitrary side-effect inference. |
 | `FLOW_010` | Partial | `structured-coroutines:public-mutable-flow`: a public property with an explicit mutable flow type or direct factory initializer without a read-only declared type. No factory inference or primary constructor properties. |
 | `INTEROP_001` | Pending | A known `suspendCoroutine` callback bridge. |
 | `INTEROP_002` | Partial | `structured-coroutines:open-callback-flow`: explicit `callbackFlow` directly returning with an empty body or only `trySend` of a literal. No listener or all-path cleanup analysis. |
