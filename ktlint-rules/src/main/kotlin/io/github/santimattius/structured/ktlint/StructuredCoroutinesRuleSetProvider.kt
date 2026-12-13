@@ -24,5 +24,7 @@ class StructuredCoroutinesRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET
         RuleV2Provider { SynchronizedInSuspendRule() },
         RuleV2Provider { RedundantWithContextRule() },
         RuleV2Provider { SuspendCleanupRule() },
+        RuleV2Provider { BlockingCallInFlowRule() },
+        RuleV2Provider { BlockingFutureGetRule() },
     )
 }

@@ -23,7 +23,7 @@ internal fun KtCallExpression.matchesImportedSelector(allowed: Set<String>): Boo
     return matchesWrittenName(name, allowed)
 }
 
-private fun KtExpression.writtenQualifier(): String? = when (this) {
+internal fun KtExpression.writtenQualifier(): String? = when (this) {
     is KtNameReferenceExpression -> getReferencedName()
     is KtDotQualifiedExpression -> receiverExpression.writtenQualifier()?.let { prefix ->
         (selectorExpression as? KtNameReferenceExpression)?.let { "$prefix.${it.getReferencedName()}" }
