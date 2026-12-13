@@ -29,5 +29,7 @@ class StructuredCoroutinesRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET
         RuleV2Provider { EagerStateInRule() },
         RuleV2Provider { NonCooperativeLoopRule() },
         RuleV2Provider { ReuseCancelledScopeRule() },
+        RuleV2Provider { MisplacedCoroutineCatchRule() },
+        RuleV2Provider { CompetingConsumeEachRule() },
     )
 }

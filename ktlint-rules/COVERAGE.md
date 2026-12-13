@@ -33,12 +33,12 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `CANCEL_005` | Partial | `structured-coroutines:reuse-cancelled-scope`: adjacent `cancel` and `launch` or `async` calls on the same explicitly typed `CoroutineScope` parameter. No aliases, intervening statements, or cross-function analysis. |
 | `CANCEL_006` | Pending | A local timeout-handling hint; code outside this file may handle the timeout. |
 | `EXCEPT_002` | Partial | `structured-coroutines:cancellation-exception-subclass`: direct inheritance from an explicitly identifiable Kotlin, kotlinx.coroutines or Java `CancellationException`. No transitive ancestry or typealias expansion. |
-| `EXCEPT_004` | Pending | A visible structurally attached child awaited or joined under an inner catch. |
+| `EXCEPT_004` | Partial | `structured-coroutines:misplaced-coroutine-catch`: a local immutable async child immediately followed by an inner `try` that only awaits that child and an explicit empty general catch. No indirect child, non-empty catch, or join analysis. |
 | `TEST_001` | Pending | Known `@Test` and visible real `delay` inside `runBlocking`; not scheduler ownership. |
 | `TEST_004` | Partial | `structured-coroutines:run-blocking-instead-of-run-test`: a direct `runBlocking` call in a known Kotlin Test, JUnit 4 or JUnit Jupiter `@Test` function body. No nested or indirect calls. |
 | `TEST_005` | Pending | An explicit dispatcher literal in a class; not inferred dependency injection. |
 | `CHANNEL_001` | Pending | An unescaped channel declaration with no local close in straight-line code. |
-| `CHANNEL_002` | Pending | Two explicit `consumeEach` calls on the same identifiable channel binding. |
+| `CHANNEL_002` | Partial | `structured-coroutines:competing-consume-each`: sibling plain launches in `coroutineScope` that directly consume the same explicitly typed channel parameter. No alias or cross-file consumer tracking. |
 | `KMP_003` | Pending | A locally declared `MainScope` and no visible cancellation; not lifecycle ownership. |
 | `CONCUR_001` | Partial | `structured-coroutines:synchronized-in-suspend`: explicit `kotlin.synchronized` in a named suspend function body. No inferred suspend lambdas or default-import resolution. |
 | `CONCUR_002` | Pending | Direct writes to the same local binding in sibling coroutine builders. |
