@@ -2,7 +2,8 @@ name: CI
 
 on:
   pull_request:
-    branches: [ main ]
+    # Also run for stacked PRs whose base is a feature branch (e.g. a tracker chain).
+    branches: [ main, 'feat/**' ]
   push:
     branches: [ main ]
 
@@ -42,7 +43,7 @@ jobs:
         run: ./gradlew publishToMavenLocal --no-daemon
 
       - name: Run tests
-        run: ./gradlew :compiler:test :lint-rules:test :runtime:jvmTest :runtime:jsTest :runtime:linuxX64Test :runtime-test:jvmTest :runtime-test:jsTest :runtime-test:linuxX64Test :runtime-test-junit4:test :runtime-tracing:jvmTest --no-daemon
+        run: ./gradlew :compiler:test :lint-rules:test :ktlint-rules:test :runtime:jvmTest :runtime:jsTest :runtime:linuxX64Test :runtime-test:jvmTest :runtime-test:jsTest :runtime-test:linuxX64Test :runtime-test-junit4:test :runtime-tracing:jvmTest --no-daemon
 
       - name: Check :runtime, :runtime-test and :runtime-tracing binary compatibility (advisory)
         # :runtime is on the @ExperimentalStructuredCoroutines-gated 0.x line — an ABI diff is
