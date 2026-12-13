@@ -38,7 +38,7 @@ internal fun KtElement.matchesWrittenName(name: String?, allowed: Set<String>): 
     } && !hasLexicalBinding(name)
 }
 
-private fun KtElement.hasLexicalBinding(name: String): Boolean =
+internal fun KtElement.hasLexicalBinding(name: String): Boolean =
     generateSequence(parent) { it.parent }.any { scope ->
         (scope is KtTypeParameterListOwner && scope.typeParameters.any { it.name == name }) ||
             when (scope) {
