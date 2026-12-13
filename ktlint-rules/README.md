@@ -1,0 +1,23 @@
+# Structured Coroutines rules for ktlint
+
+This ruleset targets ktlint **2.0.0**. It is not compatible with the ktlint 1.x ruleset API.
+
+## Run locally
+
+Build the ruleset from the repository root, then pass the resulting JAR to the ktlint 2.0.0 CLI:
+
+```sh
+./gradlew :ktlint-rules:jar
+ktlint --ruleset=ktlint-rules/build/libs/ktlint-rules-2.0.0.jar 'src/**/*.kt'
+```
+
+## SCOPE_001: GlobalScope usage
+
+`structured-coroutines:global-scope-usage` reports `GlobalScope.launch` and `GlobalScope.async` without autocorrection. It recognizes the Kotlin coroutines object through an explicit import (including an alias) or a fully qualified receiver. Wildcard imports are not inferred. This rule uses syntax, not compiler symbol resolution; use the compiler plugin for semantic analysis.
+
+To disable the rule for matching files:
+
+```editorconfig
+[*.kt]
+ktlint_structured-coroutines_global-scope-usage = disabled
+```

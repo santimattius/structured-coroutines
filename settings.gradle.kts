@@ -15,6 +15,7 @@ include(
     ":compiler",
     ":gradle-plugin",
     ":lint-rules",
+    ":ktlint-rules",
     ":intellij-plugin",
     ":runtime",
     ":runtime-test",
