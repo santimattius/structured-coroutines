@@ -61,7 +61,9 @@ internal class GlobalScopeUsageRule : RuleV2(
         generateSequence(parent) { it.parent }.any { scope ->
             when (scope) {
                 is KtFunction -> scope.valueParameters.any { it.name == name }
-                is KtBlockExpression -> scope.statements.filterIsInstance<KtNamedDeclaration>().any { it.name == name }
+                is KtBlockExpression -> scope.statements.filterIsInstance<KtNamedDeclaration>().any {
+                    it.name == name && it.textOffset < textOffset
+                }
                 is KtClass -> scope.primaryConstructorParameters.any { it.name == name } ||
                     scope.declarations.any { it.name == name }
                 is KtClassOrObject -> scope.declarations.any { it.name == name }

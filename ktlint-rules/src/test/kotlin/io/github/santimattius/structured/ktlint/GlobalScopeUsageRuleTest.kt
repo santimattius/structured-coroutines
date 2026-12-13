@@ -31,6 +31,21 @@ class GlobalScopeUsageRuleTest {
     }
 
     @Test
+    fun `reports imported GlobalScope only before a local declaration shadows it`() {
+        lint(
+            """
+            import kotlinx.coroutines.GlobalScope
+
+            fun start(scope: CoroutineScope) {
+                GlobalScope.launch { }
+                val GlobalScope = scope
+                GlobalScope.launch { }
+            }
+            """.trimIndent(),
+        ).hasLintViolationWithoutAutoCorrect(4, 5, message)
+    }
+
+    @Test
     fun `ignores a scope parameter shadowing the imported object`() {
         lint("import kotlinx.coroutines.GlobalScope\n\nfun start(GlobalScope: CoroutineScope) = GlobalScope.launch { }")
             .hasNoLintViolations()
