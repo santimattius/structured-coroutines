@@ -26,11 +26,11 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `CONCUR_004` | Partial | `structured-coroutines:redundant-with-context`: a direct nested `withContext` using the same explicitly identifiable standard dispatcher. No inferred binding, composed context, or indirect nesting. |
 | `BACKEND_002` | Pending | Direct MDC use across an explicit context switch with no visible `MDCContext`. |
 | `BACKEND_001` | Pending | A known blocking call in explicit coroutine code; not transitive blocking. |
-| `CANCEL_001` | Pending | Obvious loops without a visible cancellation check or suspension point. |
-| `CANCEL_002` | Pending | An obvious repeating loop without visible cancellation cooperation; shares the `CANCEL_001` pattern. |
+| `CANCEL_001` | Partial | `structured-coroutines:non-cooperative-loop`: an empty `while (true)` directly in a named suspend body. No analysis of computation cost, general loops, or suspension paths. |
+| `CANCEL_002` | Partial | `structured-coroutines:non-cooperative-loop`: a direct `while (true)` in a named suspend body whose only operation is recognizable `Thread.sleep`. No general polling or periodic scheduling analysis. |
 | `CANCEL_003` | Partial | `structured-coroutines:empty-cancellation-catch`: an empty catch (including comments) of an explicitly identifiable `CancellationException`. No all-path or non-empty catch analysis. |
 | `CANCEL_004` | Partial | `structured-coroutines:suspend-cleanup-without-non-cancellable`: a direct `delay` or `yield` in the `finally` block of a direct `try` statement in a named suspend function. No inferred suspend calls or nested control flow. |
-| `CANCEL_005` | Pending | Straight-line use of the same identifiable scope binding after cancellation. |
+| `CANCEL_005` | Partial | `structured-coroutines:reuse-cancelled-scope`: adjacent `cancel` and `launch` or `async` calls on the same explicitly typed `CoroutineScope` parameter. No aliases, intervening statements, or cross-function analysis. |
 | `CANCEL_006` | Pending | A local timeout-handling hint; code outside this file may handle the timeout. |
 | `EXCEPT_002` | Partial | `structured-coroutines:cancellation-exception-subclass`: direct inheritance from an explicitly identifiable Kotlin, kotlinx.coroutines or Java `CancellationException`. No transitive ancestry or typealias expansion. |
 | `EXCEPT_004` | Pending | A visible structurally attached child awaited or joined under an inner catch. |
