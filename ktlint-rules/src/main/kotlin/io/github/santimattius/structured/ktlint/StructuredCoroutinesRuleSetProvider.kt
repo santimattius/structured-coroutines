@@ -14,5 +14,9 @@ class StructuredCoroutinesRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET
         RuleV2Provider { RedundantLaunchInCoroutineScopeRule() },
         RuleV2Provider { RunBlockingInSuspendRule() },
         RuleV2Provider { SequentialAsyncAwaitRule() },
+        RuleV2Provider { DiscardedAsyncRule() },
+        RuleV2Provider { CancellationExceptionSubclassRule() },
+        RuleV2Provider { PublicMutableFlowRule() },
+        RuleV2Provider { RunBlockingInsteadOfRunTestRule() },
     )
 }
