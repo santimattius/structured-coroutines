@@ -2,7 +2,8 @@ name: CI
 
 on:
   pull_request:
-    branches: [ main ]
+    # Also run for stacked PRs whose base is a feature branch (e.g. a tracker chain).
+    branches: [ main, 'feat/**' ]
   push:
     branches: [ main ]
 
