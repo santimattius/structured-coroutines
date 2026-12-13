@@ -33,5 +33,7 @@ class StructuredCoroutinesRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET
         RuleV2Provider { CompetingConsumeEachRule() },
         RuleV2Provider { RememberedScopeInitRule() },
         RuleV2Provider { DirectComposableSideEffectRule() },
+        RuleV2Provider { DirectLifecycleCollectionRule() },
+        RuleV2Provider { AndroidCollectAsStateRule() },
     )
 }
