@@ -1,6 +1,7 @@
 package io.github.santimattius.structured.ktlint
 
 import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
+import io.github.ktlint.core.test.LintViolation
 import org.junit.jupiter.api.Test
 
 class GlobalScopeUsageRuleTest {
@@ -49,6 +50,28 @@ class GlobalScopeUsageRuleTest {
     fun `ignores a scope parameter shadowing the imported object`() {
         lint("import kotlinx.coroutines.GlobalScope\n\nfun start(GlobalScope: CoroutineScope) = GlobalScope.launch { }")
             .hasNoLintViolations()
+    }
+
+    @Test
+    fun `a for loop variable shadows imported GlobalScope only in the loop body`() {
+        lint(
+            """
+            import kotlinx.coroutines.CoroutineScope
+            import kotlinx.coroutines.GlobalScope
+            import kotlinx.coroutines.async
+            import kotlinx.coroutines.launch
+
+            suspend fun start(scopes: List<CoroutineScope>) {
+                for (GlobalScope in GlobalScope.async { scopes }.await()) {
+                    GlobalScope.launch { }
+                }
+                GlobalScope.launch { }
+            }
+            """.trimIndent(),
+        ).hasLintViolationsWithoutAutoCorrect(
+            LintViolation(7, 25, message),
+            LintViolation(10, 5, message),
+        )
     }
 
     @Test
