@@ -23,13 +23,13 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `RUNBLOCK_001` | Partial | `structured-coroutines:redundant-launch-in-coroutine-scope`: a sole directly invoked `launch` inside an explicit `coroutineScope` lambda. |
 | `RUNBLOCK_002` | Partial | `structured-coroutines:run-blocking-in-suspend`: direct `runBlocking` in the body of a named suspend function, excluding nested lambdas or other declarations. |
 | `DISPATCH_001` | Pending | A known blocking call in a syntactically explicit context; not effective dispatcher analysis. |
-| `CONCUR_004` | Pending | Nested `withContext` on the same identifiable local dispatcher binding. |
+| `CONCUR_004` | Partial | `structured-coroutines:redundant-with-context`: a direct nested `withContext` using the same explicitly identifiable standard dispatcher. No inferred binding, composed context, or indirect nesting. |
 | `BACKEND_002` | Pending | Direct MDC use across an explicit context switch with no visible `MDCContext`. |
 | `BACKEND_001` | Pending | A known blocking call in explicit coroutine code; not transitive blocking. |
 | `CANCEL_001` | Pending | Obvious loops without a visible cancellation check or suspension point. |
 | `CANCEL_002` | Pending | An obvious repeating loop without visible cancellation cooperation; shares the `CANCEL_001` pattern. |
 | `CANCEL_003` | Partial | `structured-coroutines:empty-cancellation-catch`: an empty catch (including comments) of an explicitly identifiable `CancellationException`. No all-path or non-empty catch analysis. |
-| `CANCEL_004` | Pending | A known suspend call in `finally` without a visible `NonCancellable` wrapper. |
+| `CANCEL_004` | Partial | `structured-coroutines:suspend-cleanup-without-non-cancellable`: a direct `delay` or `yield` in the `finally` block of a direct `try` statement in a named suspend function. No inferred suspend calls or nested control flow. |
 | `CANCEL_005` | Pending | Straight-line use of the same identifiable scope binding after cancellation. |
 | `CANCEL_006` | Pending | A local timeout-handling hint; code outside this file may handle the timeout. |
 | `EXCEPT_002` | Partial | `structured-coroutines:cancellation-exception-subclass`: direct inheritance from an explicitly identifiable Kotlin, kotlinx.coroutines or Java `CancellationException`. No transitive ancestry or typealias expansion. |
@@ -46,7 +46,7 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `COMPOSE_001` | Pending | An explicitly identifiable Flow collection in an Android composable, excluding previews. |
 | `COMPOSE_002` | Pending | A direct launch on a remembered scope in the composable body. |
 | `COMPOSE_003` | Pending | A known side effect called directly in a composable body. |
-| `FLOW_001` | Pending | A known blocking call in an explicitly identified `flow` builder. |
+| `FLOW_001` | Partial | `structured-coroutines:blocking-call-in-flow`: an explicitly identifiable Java `Thread.sleep` directly in a `flow` lambda. No transitive blocking or dispatcher analysis. |
 | `FLOW_005` | Pending | An identifiable local Flow chain without visible `catch`; callers may still handle failure. |
 | `FLOW_006` | Pending | An explicit eager sharing strategy with a recognized lifecycle scope. |
 | `FLOW_007` | Partial | `structured-coroutines:unstructured-launch-in`: a recognized `flow` or `flowOf` followed by `launchIn` with an inline `CoroutineScope(...)`. No inferred Flow types or lifecycle ownership. |
@@ -54,7 +54,7 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `FLOW_010` | Partial | `structured-coroutines:public-mutable-flow`: a public property with an explicit mutable flow type or direct factory initializer without a read-only declared type. No factory inference or primary constructor properties. |
 | `INTEROP_001` | Pending | A known `suspendCoroutine` callback bridge. |
 | `INTEROP_002` | Pending | Visible listener registration without recognized local cleanup. |
-| `INTEROP_004` | Pending | `get()` on an explicitly typed Future in an explicit suspend context. |
+| `INTEROP_004` | Partial | `structured-coroutines:blocking-future-get`: a direct no-argument `get()` on a parameter explicitly typed as Java `Future` or `CompletableFuture` in a named suspend body. No local inference, other implementations, or nested calls. |
 | `DEBUG_001` | Pending | The absence of an inline name, only under a policy that does not assume inherited names are absent. |
 
 ## Not verifiable by ktlint alone
