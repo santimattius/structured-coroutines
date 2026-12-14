@@ -18,5 +18,9 @@ class StructuredCoroutinesRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET
         RuleV2Provider { CancellationExceptionSubclassRule() },
         RuleV2Provider { PublicMutableFlowRule() },
         RuleV2Provider { RunBlockingInsteadOfRunTestRule() },
+        RuleV2Provider { InlineCoroutineScopeRule() },
+        RuleV2Provider { UnstructuredLaunchInRule() },
+        RuleV2Provider { EmptyCancellationCatchRule() },
+        RuleV2Provider { SynchronizedInSuspendRule() },
     )
 }

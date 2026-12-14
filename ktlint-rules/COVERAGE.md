@@ -18,7 +18,7 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | Code | ktlint status | Candidate local check |
 | --- | --- | --- |
 | `SCOPE_002` | Partial | `structured-coroutines:discarded-async`: a directly discarded, identifiable `async` call in a named function block. No `Deferred` escape or control-flow analysis. |
-| `SCOPE_003` | Pending | A builder called on a newly constructed scope; not arbitrary scope ownership. |
+| `SCOPE_003` | Partial | `structured-coroutines:inline-coroutine-scope`: explicit `CoroutineScope(...)` immediately used as the receiver of a recognized `launch` or `async`. No analysis of scope bindings. |
 | `CONCUR_003` | Partial | `structured-coroutines:sequential-async-await`: immediate `async { … }.await()`; not dependency analysis between separate tasks. |
 | `RUNBLOCK_001` | Partial | `structured-coroutines:redundant-launch-in-coroutine-scope`: a sole directly invoked `launch` inside an explicit `coroutineScope` lambda. |
 | `RUNBLOCK_002` | Partial | `structured-coroutines:run-blocking-in-suspend`: direct `runBlocking` in the body of a named suspend function, excluding nested lambdas or other declarations. |
@@ -28,7 +28,7 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `BACKEND_001` | Pending | A known blocking call in explicit coroutine code; not transitive blocking. |
 | `CANCEL_001` | Pending | Obvious loops without a visible cancellation check or suspension point. |
 | `CANCEL_002` | Pending | An obvious repeating loop without visible cancellation cooperation; shares the `CANCEL_001` pattern. |
-| `CANCEL_003` | Pending | An explicit cancellation catch with no visible rethrow; not all-path analysis. |
+| `CANCEL_003` | Partial | `structured-coroutines:empty-cancellation-catch`: an empty catch (including comments) of an explicitly identifiable `CancellationException`. No all-path or non-empty catch analysis. |
 | `CANCEL_004` | Pending | A known suspend call in `finally` without a visible `NonCancellable` wrapper. |
 | `CANCEL_005` | Pending | Straight-line use of the same identifiable scope binding after cancellation. |
 | `CANCEL_006` | Pending | A local timeout-handling hint; code outside this file may handle the timeout. |
@@ -40,7 +40,7 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `CHANNEL_001` | Pending | An unescaped channel declaration with no local close in straight-line code. |
 | `CHANNEL_002` | Pending | Two explicit `consumeEach` calls on the same identifiable channel binding. |
 | `KMP_003` | Pending | A locally declared `MainScope` and no visible cancellation; not lifecycle ownership. |
-| `CONCUR_001` | Pending | A known `synchronized` call in an explicit suspend context. |
+| `CONCUR_001` | Partial | `structured-coroutines:synchronized-in-suspend`: explicit `kotlin.synchronized` in a named suspend function body. No inferred suspend lambdas or default-import resolution. |
 | `CONCUR_002` | Pending | Direct writes to the same local binding in sibling coroutine builders. |
 | `ARCH_002` | Pending | Direct lifecycle collection with no recognized local lifecycle wrapper. |
 | `COMPOSE_001` | Pending | An explicitly identifiable Flow collection in an Android composable, excluding previews. |
@@ -49,7 +49,7 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `FLOW_001` | Pending | A known blocking call in an explicitly identified `flow` builder. |
 | `FLOW_005` | Pending | An identifiable local Flow chain without visible `catch`; callers may still handle failure. |
 | `FLOW_006` | Pending | An explicit eager sharing strategy with a recognized lifecycle scope. |
-| `FLOW_007` | Pending | An explicitly orphaned scope passed to `launchIn`. |
+| `FLOW_007` | Partial | `structured-coroutines:unstructured-launch-in`: a recognized `flow` or `flowOf` followed by `launchIn` with an inline `CoroutineScope(...)`. No inferred Flow types or lifecycle ownership. |
 | `FLOW_008` | Pending | A known side effect in an identifiable Flow `map` block. |
 | `FLOW_010` | Partial | `structured-coroutines:public-mutable-flow`: a public property with an explicit mutable flow type or direct factory initializer without a read-only declared type. No factory inference or primary constructor properties. |
 | `INTEROP_001` | Pending | A known `suspendCoroutine` callback bridge. |
