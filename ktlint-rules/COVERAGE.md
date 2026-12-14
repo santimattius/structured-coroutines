@@ -17,7 +17,7 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 
 | Code | ktlint status | Candidate local check |
 | --- | --- | --- |
-| `SCOPE_002` | Pending | A discarded `async` expression; not whether an escaping `Deferred` is awaited. |
+| `SCOPE_002` | Partial | `structured-coroutines:discarded-async`: a directly discarded, identifiable `async` call in a named function block. No `Deferred` escape or control-flow analysis. |
 | `SCOPE_003` | Pending | A builder called on a newly constructed scope; not arbitrary scope ownership. |
 | `CONCUR_003` | Partial | `structured-coroutines:sequential-async-await`: immediate `async { … }.await()`; not dependency analysis between separate tasks. |
 | `RUNBLOCK_001` | Partial | `structured-coroutines:redundant-launch-in-coroutine-scope`: a sole directly invoked `launch` inside an explicit `coroutineScope` lambda. |
@@ -32,10 +32,10 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `CANCEL_004` | Pending | A known suspend call in `finally` without a visible `NonCancellable` wrapper. |
 | `CANCEL_005` | Pending | Straight-line use of the same identifiable scope binding after cancellation. |
 | `CANCEL_006` | Pending | A local timeout-handling hint; code outside this file may handle the timeout. |
-| `EXCEPT_002` | Pending | Direct inheritance from `CancellationException`; not transitive ancestry. |
+| `EXCEPT_002` | Partial | `structured-coroutines:cancellation-exception-subclass`: direct inheritance from an explicitly identifiable Kotlin, kotlinx.coroutines or Java `CancellationException`. No transitive ancestry or typealias expansion. |
 | `EXCEPT_004` | Pending | A visible structurally attached child awaited or joined under an inner catch. |
 | `TEST_001` | Pending | Known `@Test` and visible real `delay` inside `runBlocking`; not scheduler ownership. |
-| `TEST_004` | Pending | Known `@Test` with a direct `runBlocking` wrapper. |
+| `TEST_004` | Partial | `structured-coroutines:run-blocking-instead-of-run-test`: a direct `runBlocking` call in a known Kotlin Test, JUnit 4 or JUnit Jupiter `@Test` function body. No nested or indirect calls. |
 | `TEST_005` | Pending | An explicit dispatcher literal in a class; not inferred dependency injection. |
 | `CHANNEL_001` | Pending | An unescaped channel declaration with no local close in straight-line code. |
 | `CHANNEL_002` | Pending | Two explicit `consumeEach` calls on the same identifiable channel binding. |
@@ -51,7 +51,7 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `FLOW_006` | Pending | An explicit eager sharing strategy with a recognized lifecycle scope. |
 | `FLOW_007` | Pending | An explicitly orphaned scope passed to `launchIn`. |
 | `FLOW_008` | Pending | A known side effect in an identifiable Flow `map` block. |
-| `FLOW_010` | Pending | Public mutable flow type or direct initializer; not factory-inferred types. |
+| `FLOW_010` | Partial | `structured-coroutines:public-mutable-flow`: a public property with an explicit mutable flow type or direct factory initializer without a read-only declared type. No factory inference or primary constructor properties. |
 | `INTEROP_001` | Pending | A known `suspendCoroutine` callback bridge. |
 | `INTEROP_002` | Pending | Visible listener registration without recognized local cleanup. |
 | `INTEROP_004` | Pending | `get()` on an explicitly typed Future in an explicit suspend context. |
