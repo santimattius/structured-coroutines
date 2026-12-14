@@ -1,0 +1,11 @@
+package io.github.santimattius.structured.ktlint
+
+import io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider
+import io.github.ktlint.core.rule.engine.core.api.RuleSetId
+import io.github.ktlint.core.rule.engine.core.api.RuleV2Provider
+
+internal const val RULE_SET_ID = "structured-coroutines"
+
+class StructuredCoroutinesRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET_ID)) {
+    override fun getRuleProviders(): Set<RuleV2Provider> = setOf(RuleV2Provider { GlobalScopeUsageRule() })
+}

@@ -34,6 +34,7 @@ apiValidation {
             "compiler",
             "gradle-plugin",
             "lint-rules",
+            "ktlint-rules",
             "intellij-plugin",
             "sample",
             "runtime-benchmark",
@@ -99,12 +100,13 @@ tasks.register("publishToMavenLocal") {
 // Run tests for all modules that have unit tests (excludes :sample, which fails compilation by design)
 tasks.register("testAll") {
     group = "verification"
-    description = "Runs tests in compiler, detekt-rules, gradle-plugin, lint-rules, intellij-plugin (excludes sample)"
+    description = "Runs tests in compiler, detekt-rules, gradle-plugin, lint-rules, ktlint-rules, intellij-plugin (excludes sample)"
     dependsOn(
         ":compiler:test",
         detektBuild.task(":detekt-rules:test"),
         ":gradle-plugin:test",
         ":lint-rules:test",
+        ":ktlint-rules:test",
         ":intellij-plugin:test",
     )
 }
