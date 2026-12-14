@@ -7,5 +7,12 @@ import io.github.ktlint.core.rule.engine.core.api.RuleV2Provider
 internal const val RULE_SET_ID = "structured-coroutines"
 
 class StructuredCoroutinesRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET_ID)) {
-    override fun getRuleProviders(): Set<RuleV2Provider> = setOf(RuleV2Provider { GlobalScopeUsageRule() })
+    override fun getRuleProviders(): Set<RuleV2Provider> = setOf(
+        RuleV2Provider { GlobalScopeUsageRule() },
+        RuleV2Provider { DispatchersUnconfinedRule() },
+        RuleV2Provider { JobInBuilderContextRule() },
+        RuleV2Provider { RedundantLaunchInCoroutineScopeRule() },
+        RuleV2Provider { RunBlockingInSuspendRule() },
+        RuleV2Provider { SequentialAsyncAwaitRule() },
+    )
 }

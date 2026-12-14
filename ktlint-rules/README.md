@@ -11,6 +11,10 @@ Build the ruleset from the repository root, then pass the resulting JAR to the k
 ktlint --ruleset=ktlint-rules/build/libs/ktlint-rules-2.0.0.jar 'src/**/*.kt'
 ```
 
+## Rule coverage
+
+See [the coverage inventory](COVERAGE.md) for rule IDs, the patterns checked by ktlint, and which guide entries remain pending or require semantic information.
+
 ## SCOPE_001: GlobalScope usage
 
 `structured-coroutines:global-scope-usage` reports `GlobalScope.launch` and `GlobalScope.async` without autocorrection. It recognizes the Kotlin coroutines object through an explicit import (including an alias) or a fully qualified receiver. Wildcard imports are not inferred. This rule uses syntax, not compiler symbol resolution; use the compiler plugin for semantic analysis.
