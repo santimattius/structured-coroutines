@@ -40,5 +40,6 @@ class StructuredCoroutinesRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET
         RuleV2Provider { OpenCallbackFlowRule() },
         RuleV2Provider { FreshChannelDrainRule() },
         RuleV2Provider { SiblingDispatchersRaceRule() },
+        RuleV2Provider { SideEffectInFlowMapRule() },
     )
 }
