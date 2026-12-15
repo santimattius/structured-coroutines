@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.psi.KtForExpression
 import org.jetbrains.kotlin.psi.KtFunction
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtNamedDeclaration
@@ -61,6 +62,8 @@ internal class GlobalScopeUsageRule : RuleV2(
         generateSequence(parent) { it.parent }.any { scope ->
             when (scope) {
                 is KtFunction -> scope.valueParameters.any { it.name == name }
+                is KtForExpression -> scope.loopParameter?.name == name &&
+                    scope.body?.textRange?.contains(textOffset) == true
                 is KtBlockExpression -> scope.statements.filterIsInstance<KtNamedDeclaration>().any {
                     it.name == name && it.textOffset < textOffset
                 }
