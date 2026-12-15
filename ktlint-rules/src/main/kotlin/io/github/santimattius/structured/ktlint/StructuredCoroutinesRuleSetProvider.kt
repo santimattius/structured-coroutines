@@ -37,5 +37,8 @@ class StructuredCoroutinesRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET
         RuleV2Provider { AndroidCollectAsStateRule() },
         RuleV2Provider { BlockingOnWrongDispatcherRule() },
         RuleV2Provider { RealDelayInTestRule() },
+        RuleV2Provider { OpenCallbackFlowRule() },
+        RuleV2Provider { FreshChannelDrainRule() },
+        RuleV2Provider { SiblingDispatchersRaceRule() },
     )
 }

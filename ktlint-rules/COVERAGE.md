@@ -37,11 +37,11 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `TEST_001` | Partial | `structured-coroutines:real-delay-in-test`: a direct, explicitly identifiable `delay` in default-context `runBlocking` under a recognized test annotation. Reports the delay itself, while TEST_004 reports the wrapper. |
 | `TEST_004` | Partial | `structured-coroutines:run-blocking-instead-of-run-test`: a direct `runBlocking` call in a known Kotlin Test, JUnit 4 or JUnit Jupiter `@Test` function body. No nested or indirect calls. |
 | `TEST_005` | Pending | An explicit dispatcher literal in a class; not inferred dependency injection. |
-| `CHANNEL_001` | Pending | An unescaped channel declaration with no local close in straight-line code. |
+| `CHANNEL_001` | Partial | `structured-coroutines:fresh-channel-drain`: empty exhaustive iteration immediately after creating an unescaped local default `Channel`, with no opportunity for a producer or close. No general channel-lifecycle analysis. |
 | `CHANNEL_002` | Partial | `structured-coroutines:competing-consume-each`: sibling plain launches in `coroutineScope` that directly consume the same explicitly typed channel parameter. No alias or cross-file consumer tracking. |
 | `KMP_003` | Pending | A locally declared `MainScope` and no visible cancellation; not lifecycle ownership. |
 | `CONCUR_001` | Partial | `structured-coroutines:synchronized-in-suspend`: explicit `kotlin.synchronized` in a named suspend function body. No inferred suspend lambdas or default-import resolution. |
-| `CONCUR_002` | Pending | Direct writes to the same local binding in sibling coroutine builders. |
+| `CONCUR_002` | Partial | `structured-coroutines:sibling-dispatchers-race`: two adjacent plain `launch(Dispatchers.Default)` bodies each incrementing the same immediately preceding local counter. No transitive aliasing, lock analysis or scheduler inference. |
 | `ARCH_002` | Partial | `structured-coroutines:direct-lifecycle-collection`: sole direct Flow parameter collection inside `lifecycleScope.launch` in a function on a known Android activity or fragment. No inferred Flow type or lifecycle execution tracking. |
 | `COMPOSE_001` | Partial | `structured-coroutines:android-collect-as-state`: direct `collectAsState` on an explicit Flow parameter in a named `@Composable` on a known Android activity or fragment, excluding known previews. No build source-set inference. |
 | `COMPOSE_002` | Partial | `structured-coroutines:remembered-scope-init`: a recognized `launch` directly in a named `@Composable` on an inline or immediately preceding `rememberCoroutineScope`. Event callbacks and nested effects are not checked. |
@@ -53,7 +53,7 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `FLOW_008` | Pending | A known side effect in an identifiable Flow `map` block. |
 | `FLOW_010` | Partial | `structured-coroutines:public-mutable-flow`: a public property with an explicit mutable flow type or direct factory initializer without a read-only declared type. No factory inference or primary constructor properties. |
 | `INTEROP_001` | Pending | A known `suspendCoroutine` callback bridge. |
-| `INTEROP_002` | Pending | Visible listener registration without recognized local cleanup. |
+| `INTEROP_002` | Partial | `structured-coroutines:open-callback-flow`: explicit `callbackFlow` directly returning with an empty body or only `trySend` of a literal. No listener or all-path cleanup analysis. |
 | `INTEROP_004` | Partial | `structured-coroutines:blocking-future-get`: a direct no-argument `get()` on a parameter explicitly typed as Java `Future` or `CompletableFuture` in a named suspend body. No local inference, other implementations, or nested calls. |
 | `DEBUG_001` | Pending | The absence of an inline name, only under a policy that does not assume inherited names are absent. |
 
