@@ -42,8 +42,8 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `KMP_003` | Pending | A locally declared `MainScope` and no visible cancellation; not lifecycle ownership. |
 | `CONCUR_001` | Partial | `structured-coroutines:synchronized-in-suspend`: explicit `kotlin.synchronized` in a named suspend function body. No inferred suspend lambdas or default-import resolution. |
 | `CONCUR_002` | Pending | Direct writes to the same local binding in sibling coroutine builders. |
-| `ARCH_002` | Pending | Direct lifecycle collection with no recognized local lifecycle wrapper. |
-| `COMPOSE_001` | Pending | An explicitly identifiable Flow collection in an Android composable, excluding previews. |
+| `ARCH_002` | Partial | `structured-coroutines:direct-lifecycle-collection`: sole direct Flow parameter collection inside `lifecycleScope.launch` in a function on a known Android activity or fragment. No inferred Flow type or lifecycle execution tracking. |
+| `COMPOSE_001` | Partial | `structured-coroutines:android-collect-as-state`: direct `collectAsState` on an explicit Flow parameter in a named `@Composable` on a known Android activity or fragment, excluding known previews. No build source-set inference. |
 | `COMPOSE_002` | Partial | `structured-coroutines:remembered-scope-init`: a recognized `launch` directly in a named `@Composable` on an inline or immediately preceding `rememberCoroutineScope`. Event callbacks and nested effects are not checked. |
 | `COMPOSE_003` | Partial | `structured-coroutines:direct-composable-side-effect`: direct Android `Log` calls in a named `@Composable` block body. No arbitrary side-effect inference or nested callbacks. |
 | `FLOW_001` | Partial | `structured-coroutines:blocking-call-in-flow`: an explicitly identifiable Java `Thread.sleep` directly in a `flow` lambda. No transitive blocking or dispatcher analysis. |
