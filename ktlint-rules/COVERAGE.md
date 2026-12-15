@@ -44,8 +44,8 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `CONCUR_002` | Pending | Direct writes to the same local binding in sibling coroutine builders. |
 | `ARCH_002` | Pending | Direct lifecycle collection with no recognized local lifecycle wrapper. |
 | `COMPOSE_001` | Pending | An explicitly identifiable Flow collection in an Android composable, excluding previews. |
-| `COMPOSE_002` | Pending | A direct launch on a remembered scope in the composable body. |
-| `COMPOSE_003` | Pending | A known side effect called directly in a composable body. |
+| `COMPOSE_002` | Partial | `structured-coroutines:remembered-scope-init`: a recognized `launch` directly in a named `@Composable` on an inline or immediately preceding `rememberCoroutineScope`. Event callbacks and nested effects are not checked. |
+| `COMPOSE_003` | Partial | `structured-coroutines:direct-composable-side-effect`: direct Android `Log` calls in a named `@Composable` block body. No arbitrary side-effect inference or nested callbacks. |
 | `FLOW_001` | Partial | `structured-coroutines:blocking-call-in-flow`: an explicitly identifiable Java `Thread.sleep` directly in a `flow` lambda. No transitive blocking or dispatcher analysis. |
 | `FLOW_005` | Pending | An identifiable local Flow chain without visible `catch`; callers may still handle failure. |
 | `FLOW_006` | Partial | `structured-coroutines:eager-state-in`: `stateIn` on a direct `flow` or `flowOf` with an explicitly imported `lifecycleScope` or `viewModelScope` and explicit `SharingStarted.Eagerly`. No inference for scopes or Flow receivers. |

@@ -31,5 +31,7 @@ class StructuredCoroutinesRuleSetProvider : RuleSetV2Provider(RuleSetId(RULE_SET
         RuleV2Provider { ReuseCancelledScopeRule() },
         RuleV2Provider { MisplacedCoroutineCatchRule() },
         RuleV2Provider { CompetingConsumeEachRule() },
+        RuleV2Provider { RememberedScopeInitRule() },
+        RuleV2Provider { DirectComposableSideEffectRule() },
     )
 }
