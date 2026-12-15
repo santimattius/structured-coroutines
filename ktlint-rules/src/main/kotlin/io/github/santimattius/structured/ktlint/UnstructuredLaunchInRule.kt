@@ -27,9 +27,14 @@ internal class UnstructuredLaunchInRule : RuleV2(
             ?: arguments.firstOrNull()?.takeUnless { it.isNamed() }
             ?: return
         val scopeExpression = scopeArgument.getArgumentExpression() ?: return
-        if (scopeExpression.directCall()?.matchesCoroutineCallee("CoroutineScope") == true) {
-            emit(scopeExpression.node.startOffset, "[FLOW_007] Pass an existing structured scope to launchIn instead of creating an inline CoroutineScope.")
+        val message = when {
+            scopeExpression.matchesCoroutineReference("GlobalScope") ->
+                "[FLOW_007] Pass an existing structured scope to launchIn instead of using GlobalScope."
+            scopeExpression.directCall()?.matchesCoroutineCallee("CoroutineScope") == true ->
+                "[FLOW_007] Pass an existing structured scope to launchIn instead of creating an inline CoroutineScope."
+            else -> return
         }
+        emit(scopeExpression.node.startOffset, message)
     }
 
     private companion object {

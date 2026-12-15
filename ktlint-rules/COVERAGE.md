@@ -48,8 +48,8 @@ This inventory includes all 60 codes in the [Coroutine Best Practices guide](../
 | `COMPOSE_003` | Pending | A known side effect called directly in a composable body. |
 | `FLOW_001` | Partial | `structured-coroutines:blocking-call-in-flow`: an explicitly identifiable Java `Thread.sleep` directly in a `flow` lambda. No transitive blocking or dispatcher analysis. |
 | `FLOW_005` | Pending | An identifiable local Flow chain without visible `catch`; callers may still handle failure. |
-| `FLOW_006` | Pending | An explicit eager sharing strategy with a recognized lifecycle scope. |
-| `FLOW_007` | Partial | `structured-coroutines:unstructured-launch-in`: a recognized `flow` or `flowOf` followed by `launchIn` with an inline `CoroutineScope(...)`. No inferred Flow types or lifecycle ownership. |
+| `FLOW_006` | Partial | `structured-coroutines:eager-state-in`: `stateIn` on a direct `flow` or `flowOf` with an explicitly imported `lifecycleScope` or `viewModelScope` and explicit `SharingStarted.Eagerly`. No inference for scopes or Flow receivers. |
+| `FLOW_007` | Partial | `structured-coroutines:unstructured-launch-in`: a recognized `flow` or `flowOf` followed by `launchIn` with explicit `GlobalScope` or an inline `CoroutineScope(...)`. No inferred Flow types or lifecycle ownership. |
 | `FLOW_008` | Pending | A known side effect in an identifiable Flow `map` block. |
 | `FLOW_010` | Partial | `structured-coroutines:public-mutable-flow`: a public property with an explicit mutable flow type or direct factory initializer without a read-only declared type. No factory inference or primary constructor properties. |
 | `INTEROP_001` | Pending | A known `suspendCoroutine` callback bridge. |
