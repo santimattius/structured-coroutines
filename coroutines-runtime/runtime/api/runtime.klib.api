@@ -98,9 +98,12 @@ sealed interface io.github.santimattius.structured.runtime/PoolSignal { // io.gi
 
     final class StarvationSuspected : io.github.santimattius.structured.runtime/PoolSignal { // io.github.santimattius.structured.runtime/PoolSignal.StarvationSuspected|null[0]
         constructor <init>(kotlin/String, kotlin.time/Duration, kotlin/Long) // io.github.santimattius.structured.runtime/PoolSignal.StarvationSuspected.<init>|<init>(kotlin.String;kotlin.time.Duration;kotlin.Long){}[0]
+        constructor <init>(kotlin/String, kotlin.time/Duration, kotlin/Long, kotlin.time/Duration) // io.github.santimattius.structured.runtime/PoolSignal.StarvationSuspected.<init>|<init>(kotlin.String;kotlin.time.Duration;kotlin.Long;kotlin.time.Duration){}[0]
 
         final val label // io.github.santimattius.structured.runtime/PoolSignal.StarvationSuspected.label|{}label[0]
             final fun <get-label>(): kotlin/String // io.github.santimattius.structured.runtime/PoolSignal.StarvationSuspected.label.<get-label>|<get-label>(){}[0]
+        final val oldestPendingAge // io.github.santimattius.structured.runtime/PoolSignal.StarvationSuspected.oldestPendingAge|{}oldestPendingAge[0]
+            final fun <get-oldestPendingAge>(): kotlin.time/Duration // io.github.santimattius.structured.runtime/PoolSignal.StarvationSuspected.oldestPendingAge.<get-oldestPendingAge>|<get-oldestPendingAge>(){}[0]
         final val pending // io.github.santimattius.structured.runtime/PoolSignal.StarvationSuspected.pending|{}pending[0]
             final fun <get-pending>(): kotlin/Long // io.github.santimattius.structured.runtime/PoolSignal.StarvationSuspected.pending.<get-pending>|<get-pending>(){}[0]
         final val queueDelayP95 // io.github.santimattius.structured.runtime/PoolSignal.StarvationSuspected.queueDelayP95|{}queueDelayP95[0]
@@ -291,6 +294,8 @@ final class io.github.santimattius.structured.runtime/DispatcherMetrics { // io.
         final fun <get-label>(): kotlin/String // io.github.santimattius.structured.runtime/DispatcherMetrics.label.<get-label>|<get-label>(){}[0]
     final val longestRun // io.github.santimattius.structured.runtime/DispatcherMetrics.longestRun|{}longestRun[0]
         final fun <get-longestRun>(): kotlin.time/Duration // io.github.santimattius.structured.runtime/DispatcherMetrics.longestRun.<get-longestRun>|<get-longestRun>(){}[0]
+    final val oldestPendingAge // io.github.santimattius.structured.runtime/DispatcherMetrics.oldestPendingAge|{}oldestPendingAge[0]
+        final fun <get-oldestPendingAge>(): kotlin.time/Duration // io.github.santimattius.structured.runtime/DispatcherMetrics.oldestPendingAge.<get-oldestPendingAge>|<get-oldestPendingAge>(){}[0]
     final val peakRunning // io.github.santimattius.structured.runtime/DispatcherMetrics.peakRunning|{}peakRunning[0]
         final fun <get-peakRunning>(): kotlin/Int // io.github.santimattius.structured.runtime/DispatcherMetrics.peakRunning.<get-peakRunning>|<get-peakRunning>(){}[0]
     final val pending // io.github.santimattius.structured.runtime/DispatcherMetrics.pending|{}pending[0]

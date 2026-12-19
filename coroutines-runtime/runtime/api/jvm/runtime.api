@@ -29,6 +29,7 @@ public final class io/github/santimattius/structured/runtime/DispatcherMetrics {
 	public final fun getFinished ()J
 	public final fun getLabel ()Ljava/lang/String;
 	public final fun getLongestRun-UwyO8pc ()J
+	public final fun getOldestPendingAge-UwyO8pc ()J
 	public final fun getPeakRunning ()I
 	public final fun getPending ()J
 	public final fun getQueueDelay ()Lio/github/santimattius/structured/runtime/HistogramSnapshot;
@@ -197,9 +198,11 @@ public final class io/github/santimattius/structured/runtime/PoolSignal$PoolSatu
 }
 
 public final class io/github/santimattius/structured/runtime/PoolSignal$StarvationSuspected : io/github/santimattius/structured/runtime/PoolSignal {
+	public synthetic fun <init> (Ljava/lang/String;JJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Ljava/lang/String;JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getLabel ()Ljava/lang/String;
+	public final fun getOldestPendingAge-UwyO8pc ()J
 	public final fun getPending ()J
 	public final fun getQueueDelayP95-UwyO8pc ()J
 	public fun hashCode ()I
