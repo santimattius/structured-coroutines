@@ -66,6 +66,15 @@ private class PendingTable {
  * the queue time and frees the slot, so a late remover can never wipe a block that re-claimed it,
  * and nothing can claim a slot mid-removal.
  *
+ * Pending tracking needs the events of one `dispatchId` to reach this sink in order: its
+ * [TraceEvent.Queued] fully emitted before its [TraceEvent.Started] or [TraceEvent.Finished].
+ * [TracingDispatcher] and [CompositeSink] guarantee this by forwarding synchronously on the
+ * emitting thread. A custom sink that forwards asynchronously or reorders one id's events can make
+ * a snapshot report a wrong age for a moment, or leave that block untracked. A [TraceEvent.Started]
+ * or [TraceEvent.Finished] that arrives before its [TraceEvent.Queued] leaves a dangling mark, which
+ * progress eviction clears only once the label has started 1024 more blocks (on an idle dispatcher it
+ * stays).
+ *
  * Example:
  * ```
  * val stats = StatsSink()

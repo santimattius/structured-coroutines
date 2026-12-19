@@ -4,6 +4,9 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -194,5 +197,79 @@ class StatsSinkConcurrencyTest {
             assertEquals(kotlin.time.Duration.parse("1s"), sink.metrics("io")!!.oldestPendingAge, "slot $slot is stuck")
             sink.emit(TraceEvent.Started("io", 0, 0, null, null, dispatchId = id))
         }
+    }
+
+    /**
+     * Regression for the slot-removal race: a late remover of an evicted mark (X) must not wipe a block (Y)
+     * that reclaimed the same slot meanwhile. With the pre-tombstone protocol (check id, store nanos = 0,
+     * CAS id -> 0) the stale store hides Y and leaves the slot stuck forever (id set, queue time 0).
+     * Detection is probabilistic: against that protocol it failed within a few hundred rounds in most
+     * runs; against the tombstone protocol it cannot fail.
+     */
+    @OptIn(kotlin.time.ExperimentalTime::class)
+    @Test
+    fun lateRemoverNeverWipesABlockThatReclaimedTheSlot() {
+        val clock = kotlin.time.TestTimeSource()
+        val sink = StatsSink(TraceLevel.Coroutine, clock)
+        val gate = AtomicInteger(0)
+        val doneCount = AtomicInteger(0)
+        val stop = AtomicBoolean(false)
+        val xId = AtomicLong(0L)
+        val yId = AtomicLong(0L)
+        fun worker(body: () -> Unit): Thread = Thread {
+            var seen = 0
+            while (!stop.get()) {
+                val g = gate.get()
+                if (g == seen) {
+                    Thread.onSpinWait()
+                    continue
+                }
+                seen = g
+                body()
+                doneCount.incrementAndGet()
+            }
+        }.also {
+            it.isDaemon = true
+            it.start()
+        }
+        val workers = listOf(
+            // Two removers of X (its late Started and its Finished) race with Y reclaiming X's slot.
+            worker { sink.emit(TraceEvent.Started("io", 0, 0, null, null, dispatchId = xId.get())) },
+            worker { sink.emit(TraceEvent.Finished("io", 0, 0, TraceOutcome.Completed, null, null, dispatchId = xId.get())) },
+            worker { sink.emit(TraceEvent.Queued("io", 0, null, dispatchId = yId.get())) },
+        )
+        val deadline = System.nanoTime() + 10_000_000_000L
+        var rounds = 0
+        var failure: String? = null
+        try {
+            while (rounds < 50_000 && System.nanoTime() < deadline && failure == null) {
+                rounds++
+                val base = 5L + 1024L * (4L * rounds) // x, y and z all hash to slot 5
+                val x = base
+                val y = base + 1024L
+                val z = base + 2048L
+                xId.set(x)
+                yId.set(y)
+                // Queue X, then evict it by progress (1024 starts of untracked blocks) so Y may reclaim its slot.
+                sink.emit(TraceEvent.Queued("io", 0, null, dispatchId = x))
+                repeat(1_024) { sink.emit(TraceEvent.Started("io", 0, 0, null, null)) }
+                doneCount.set(0)
+                gate.incrementAndGet()
+                while (doneCount.get() < workers.size) Thread.onSpinWait()
+
+                // The slot must still be usable: either Y is tracked, or it is free and Z gets it.
+                sink.emit(TraceEvent.Queued("io", 0, null, dispatchId = z))
+                clock += kotlin.time.Duration.parse("1s")
+                val age = sink.metrics("io")!!.oldestPendingAge
+                if (age <= kotlin.time.Duration.ZERO) failure = "round $rounds: slot stuck or block hidden (age=$age)"
+                sink.emit(TraceEvent.Started("io", 0, 0, null, null, dispatchId = y))
+                sink.emit(TraceEvent.Started("io", 0, 0, null, null, dispatchId = z))
+            }
+        } finally {
+            stop.set(true)
+            workers.forEach { it.join(1_000) }
+        }
+        assertEquals(null, failure)
+        assertTrue(rounds >= 1_000, "too few rounds to be meaningful: $rounds")
     }
 }
