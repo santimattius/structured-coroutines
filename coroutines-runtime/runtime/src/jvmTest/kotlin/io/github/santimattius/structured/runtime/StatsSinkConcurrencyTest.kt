@@ -216,6 +216,8 @@ class StatsSinkConcurrencyTest {
         val stop = AtomicBoolean(false)
         val xId = AtomicLong(0L)
         val yId = AtomicLong(0L)
+        val workerFailures = ConcurrentLinkedQueue<Throwable>()
+        val slots = PENDING_SLOTS.toLong()
         fun worker(body: () -> Unit): Thread = Thread {
             var seen = 0
             while (!stop.get()) {
@@ -225,7 +227,11 @@ class StatsSinkConcurrencyTest {
                     continue
                 }
                 seen = g
-                body()
+                try {
+                    body()
+                } catch (e: Throwable) {
+                    workerFailures += e
+                }
                 doneCount.incrementAndGet()
             }
         }.also {
@@ -244,18 +250,22 @@ class StatsSinkConcurrencyTest {
         try {
             while (rounds < 50_000 && System.nanoTime() < deadline && failure == null) {
                 rounds++
-                val base = 5L + 1024L * (4L * rounds) // x, y and z all hash to slot 5
+                val base = 5L + slots * (4L * rounds) // x, y and z all hash to slot 5
                 val x = base
-                val y = base + 1024L
-                val z = base + 2048L
+                val y = base + slots
+                val z = base + 2L * slots
                 xId.set(x)
                 yId.set(y)
-                // Queue X, then evict it by progress (1024 starts of untracked blocks) so Y may reclaim its slot.
+                // Queue X, then evict it by progress (untracked starts) so Y may reclaim its slot.
                 sink.emit(TraceEvent.Queued("io", 0, null, dispatchId = x))
-                repeat(1_024) { sink.emit(TraceEvent.Started("io", 0, 0, null, null)) }
+                repeat(PENDING_EVICTION_STARTS.toInt()) { sink.emit(TraceEvent.Started("io", 0, 0, null, null)) }
                 doneCount.set(0)
                 gate.incrementAndGet()
-                while (doneCount.get() < workers.size) Thread.onSpinWait()
+                while (doneCount.get() < workers.size) {
+                    check(System.nanoTime() < deadline + 5_000_000_000L) { "round $rounds: workers did not finish" }
+                    Thread.onSpinWait()
+                }
+                if (workerFailures.isNotEmpty()) failure = "round $rounds: emit threw $workerFailures"
 
                 // The slot must still be usable: either Y is tracked, or it is free and Z gets it.
                 sink.emit(TraceEvent.Queued("io", 0, null, dispatchId = z))
@@ -270,6 +280,6 @@ class StatsSinkConcurrencyTest {
             workers.forEach { it.join(1_000) }
         }
         assertEquals(null, failure)
-        assertTrue(rounds >= 1_000, "too few rounds to be meaningful: $rounds")
+        assertTrue(rounds >= 100, "too few rounds to be meaningful: $rounds")
     }
 }

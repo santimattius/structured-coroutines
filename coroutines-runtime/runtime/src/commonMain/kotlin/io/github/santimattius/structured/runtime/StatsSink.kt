@@ -11,8 +11,8 @@ import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.TimeSource
 
 private const val MAX_TRACKED_THREADS = 4096
-private const val PENDING_SLOTS = 1024
-private const val PENDING_EVICTION_STARTS = 1024L
+internal const val PENDING_SLOTS = 1024
+internal const val PENDING_EVICTION_STARTS = 1024L
 
 /** Slot marker for "being removed"; the only reserved id besides 0 (see [isTrackable]). */
 private const val PENDING_TOMBSTONE = Long.MIN_VALUE
