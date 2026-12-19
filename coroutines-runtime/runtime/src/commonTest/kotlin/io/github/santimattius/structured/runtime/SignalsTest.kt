@@ -82,6 +82,18 @@ class SignalsTest {
     }
 
     @Test
+    fun starvationSuspectedKeepsItsThreeArgumentConstructor() {
+        val legacy = PoolSignal.StarvationSuspected("a", 1.milliseconds, 2)
+        assertEquals(Duration.ZERO, legacy.oldestPendingAge)
+        assertEquals(PoolSignal.StarvationSuspected("a", 1.milliseconds, 2, Duration.ZERO), legacy)
+        assertTrue(legacy != PoolSignal.StarvationSuspected("a", 1.milliseconds, 2, 5.milliseconds))
+        assertEquals(
+            "StarvationSuspected(label=a, queueDelayP95=1ms, pending=2, oldestPendingAge=0s)",
+            legacy.toString(),
+        )
+    }
+
+    @Test
     fun signalValueSemantics() {
         assertEquals(PoolSignal.LongRunningSegment("a", 1.milliseconds), PoolSignal.LongRunningSegment("a", 1.milliseconds))
         assertEquals(
