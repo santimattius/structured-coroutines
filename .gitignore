@@ -41,3 +41,7 @@ local.properties
 
 # Local development task notes
 /odd/
+
+# IntelliJ plugin included build
+intellij-plugin/.gradle/
+intellij-plugin/.intellijPlatform/

@@ -67,31 +67,45 @@ public sealed interface PoolSignal {
     public val label: String
 
     /**
-     * Work is waiting and waited long: [pending] is positive and the queue-delay p95
-     * ([queueDelayP95], a bucket upper bound) reached the threshold. [pending] can overcount, see
-     * [DispatcherMetrics.pending].
+     * Work is waiting and waited long: [pending] is positive and either the queue-delay p95
+     * ([queueDelayP95], a bucket upper bound) or the age of the oldest waiting block
+     * ([oldestPendingAge]) reached the threshold. [pending] can overcount, see
+     * [DispatcherMetrics.pending]. A dangling [TraceEvent.Queued] whose block never starts (for
+     * example a traced `Dispatchers.Unconfined` on `yield()`, or a delegate that drops the block)
+     * keeps [oldestPendingAge] growing on an otherwise idle dispatcher, so this signal then fires on
+     * every later evaluation; once the same label has started 1024 more blocks the mark is ignored.
      *
      * @property queueDelayP95 estimated 95th percentile of the queue delay.
      * @property pending segments queued and not yet started.
+     * @property oldestPendingAge how long the oldest waiting block had been queued, see
+     *   [DispatcherMetrics.oldestPendingAge]; [Duration.ZERO] when unknown.
      */
     public class StarvationSuspected(
         override val label: String,
         public val queueDelayP95: Duration,
         public val pending: Long,
+        public val oldestPendingAge: Duration,
     ) : PoolSignal {
+        /** Creates the signal without an [oldestPendingAge], which is then [Duration.ZERO]. */
+        public constructor(label: String, queueDelayP95: Duration, pending: Long) :
+            this(label, queueDelayP95, pending, Duration.ZERO)
+
         override fun equals(other: Any?): Boolean =
             this === other || (other is StarvationSuspected && label == other.label &&
-                queueDelayP95 == other.queueDelayP95 && pending == other.pending)
+                queueDelayP95 == other.queueDelayP95 && pending == other.pending &&
+                oldestPendingAge == other.oldestPendingAge)
 
         override fun hashCode(): Int {
             var h = label.hashCode()
             h = 31 * h + queueDelayP95.hashCode()
             h = 31 * h + pending.hashCode()
+            h = 31 * h + oldestPendingAge.hashCode()
             return h
         }
 
         override fun toString(): String =
-            "StarvationSuspected(label=$label, queueDelayP95=$queueDelayP95, pending=$pending)"
+            "StarvationSuspected(label=$label, queueDelayP95=$queueDelayP95, pending=$pending, " +
+                "oldestPendingAge=$oldestPendingAge)"
     }
 
     /**
@@ -173,17 +187,19 @@ public sealed interface PoolSignal {
 /**
  * Derives heuristic [PoolSignal]s from these metrics using [thresholds].
  *
- * - [PoolSignal.StarvationSuspected]: `pending > 0` and the queue-delay p95 is at or above
- *   [SignalThresholds.starvationQueueDelayP95].
+ * - [PoolSignal.StarvationSuspected]: `pending > 0` and either the queue-delay p95 or
+ *   [DispatcherMetrics.oldestPendingAge] is at or above [SignalThresholds.starvationQueueDelayP95].
  * - [PoolSignal.LongRunningSegment]: [DispatcherMetrics.longestRun] is at or above
  *   [SignalThresholds.longRunningSegment]. On a CPU-bound dispatcher a long segment suggests a
  *   blocking call; see `DISPATCH_001` and `DISPATCH_002` in `docs/BEST_PRACTICES_COROUTINES.md`.
  *
  * These are heuristics, not proof. The queue-delay p95 is a histogram bucket upper bound (up to 2x
  * the real value), and queue delay is only recorded when a block STARTS. If every worker is blocked
- * and nothing starts, the p95 stays at its old value and [PoolSignal.StarvationSuspected] may not
- * fire; the trend signals ([PoolSignal.BacklogGrowing], [PoolSignal.PoolSaturated]) from
- * `List<TraceEvent.PoolSample>.signals` do catch that case. This function only looks at one snapshot; to detect trends over time use
+ * and nothing starts, the p95 stays at its old value; [DispatcherMetrics.oldestPendingAge] keeps
+ * growing in that case, so [PoolSignal.StarvationSuspected] still fires once the oldest waiting
+ * block is old enough. That age is measured when the snapshot is taken, so evaluate a fresh
+ * snapshot. A dangling [TraceEvent.Queued] that never starts keeps this signal firing only while the
+ * dispatcher stays idle; see [PoolSignal.StarvationSuspected]. This function only looks at one snapshot; to detect trends over time use
  * `List<TraceEvent.PoolSample>.signals`, fed by [PoolSampler].
  *
  * Example:
@@ -202,8 +218,9 @@ public fun DispatcherMetrics.signals(thresholds: SignalThresholds = SignalThresh
     val result = ArrayList<PoolSignal>(2)
     if (pending > 0) {
         val p95 = queueDelay.percentile(0.95)
-        if (p95 >= thresholds.starvationQueueDelayP95) {
-            result.add(PoolSignal.StarvationSuspected(label, p95, pending))
+        val threshold = thresholds.starvationQueueDelayP95
+        if (p95 >= threshold || oldestPendingAge >= threshold) {
+            result.add(PoolSignal.StarvationSuspected(label, p95, pending, oldestPendingAge))
         }
     }
     if (longestRun >= thresholds.longRunningSegment) {
