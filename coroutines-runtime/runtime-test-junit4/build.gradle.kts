@@ -6,7 +6,8 @@ plugins {
 // :runtime-test-junit4 is a separate, JVM-only artifact so :runtime-test keeps its "no transitive
 // test libs" guarantee (JUnit4 is never pulled by it). It versions on the same line as :runtime
 // (RUNTIME_VERSION); allprojects {} in the root build.gradle.kts runs before this script.
-version = project.findProperty("RUNTIME_VERSION")?.toString() ?: "0.1.0"
+version = project.findProperty("releaseVersion.runtime-test-junit4")?.toString()
+    ?: project.findProperty("RUNTIME_VERSION")?.toString() ?: "0.1.0"
 
 kotlin {
     explicitApi()

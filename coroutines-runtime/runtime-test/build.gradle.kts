@@ -6,7 +6,8 @@ plugins {
 // :runtime-test is a separate artifact so production consumers of :runtime never get
 // kotlinx-coroutines-test transitively. It versions on the same line as :runtime
 // (RUNTIME_VERSION); allprojects {} in the root build.gradle.kts runs before this script.
-version = project.findProperty("RUNTIME_VERSION")?.toString() ?: "0.1.0"
+version = project.findProperty("releaseVersion.runtime-test")?.toString()
+    ?: project.findProperty("RUNTIME_VERSION")?.toString() ?: "0.1.0"
 
 kotlin {
     explicitApi()

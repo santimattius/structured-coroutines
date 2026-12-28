@@ -47,7 +47,8 @@ apiValidation {
 
 allprojects {
     group = project.findProperty("PROJECT_GROUP")?.toString() ?: "io.github.santimattius"
-    version = project.findProperty("PROJECT_VERSION")?.toString() ?: "0.1.0"
+    version = project.findProperty("releaseVersion.${project.name}")?.toString()
+        ?: project.findProperty("PROJECT_VERSION")?.toString() ?: "0.1.0"
 
     repositories {
         mavenCentral()
@@ -132,12 +133,8 @@ tasks.register<Exec>("checkSkillRefs") {
     commandLine("python3", "tools/scripts/generate_refs.py", "--check")
 }
 
-// Toolkit and runtime artifacts have independent release trains. :lint-rules is intentionally
-// excluded: it applies raw `maven-publish` with a hand-built MavenPublication (lint-JAR
-// packaging), so it has no publishToMavenCentral task. It is published independently via
-// .github/workflows/publish-lint-rules.yml.
-// :annotations has its own release train (ANNOTATIONS_VERSION, annotations-v<version> tag) so that
-// toolkit releases do not re-upload its ~19 multiplatform publications every time.
+// Legacy aggregate tasks are retained for manual builds. Release CI selects module tasks
+// individually. Lint uses raw `maven-publish` and has no publishToMavenCentral task.
 tasks.register("publishAnnotationsToMavenCentral") {
     group = "publishing"
     description = "Publishes ANNOTATIONS_VERSION annotations artifacts to Maven Central"

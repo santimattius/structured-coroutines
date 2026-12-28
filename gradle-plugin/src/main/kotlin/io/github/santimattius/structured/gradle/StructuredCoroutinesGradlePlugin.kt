@@ -32,6 +32,13 @@ class StructuredCoroutinesGradlePlugin : KotlinCompilerPluginSupportPlugin {
         const val GROUP_ID = "io.github.santimattius"
         const val ARTIFACT_ID = "structured-coroutines-compiler"
 
+        val COMPILER_VERSION: String by lazy {
+            StructuredCoroutinesGradlePlugin::class.java
+                .getResourceAsStream("/structured-coroutines.properties")
+                ?.use { java.util.Properties().apply { load(it) }.getProperty("compilerVersion") }
+                ?: error("compilerVersion missing from structured-coroutines.properties")
+        }
+
         val VERSION: String by lazy {
             StructuredCoroutinesGradlePlugin::class.java
                 .getResourceAsStream("/structured-coroutines.properties")
@@ -172,7 +179,7 @@ class StructuredCoroutinesGradlePlugin : KotlinCompilerPluginSupportPlugin {
         return SubpluginArtifact(
             groupId = GROUP_ID,
             artifactId = ARTIFACT_ID,
-            version = VERSION
+            version = COMPILER_VERSION
         )
     }
 

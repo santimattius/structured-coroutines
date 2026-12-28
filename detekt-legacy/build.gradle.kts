@@ -23,7 +23,8 @@ allprojects {
             ?: requireNotNull(canonicalProperties.getProperty(key))
     }
     group = findProperty("PROJECT_GROUP").toString()
-    version = findProperty("PROJECT_VERSION").toString()
+    version = providers.gradleProperty("releaseVersion.$name").orNull
+        ?: findProperty("PROJECT_VERSION").toString()
 
     repositories {
         mavenCentral()
