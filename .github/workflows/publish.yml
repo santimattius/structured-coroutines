@@ -1,51 +1,159 @@
-name: Publish
+name: Publish Maven release
+
+on:
+  release:
+    types: [published]
 
 permissions:
   contents: read
 
-on:
-  release:
-    types: [released, prereleased]
+concurrency:
+  group: maven-central-release
+  cancel-in-progress: false
 
 jobs:
-  publish:
-    if: ${{ !startsWith(github.event.release.tag_name, 'runtime-v') && !startsWith(github.event.release.tag_name, 'annotations-v') }}
-    name: Release build and publish
+  plan:
+    if: ${{ startsWith(github.event.release.tag_name, 'v') }}
     runs-on: ubuntu-latest
+    outputs:
+      release-plan: ${{ steps.plan.outputs.release-plan }}
+      has-publications: ${{ steps.plan.outputs.has-publications }}
+      commit: ${{ steps.plan.outputs.commit }}
     steps:
-      - name: Check out code
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
         with:
-          distribution: "zulu"
-          java-version: "17"
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4.0.4
-        with:
-          packages: "platforms;android-36 build-tools;36.0.0"
-
-      - name: Validate toolkit release tag
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Plan and validate immutable Maven coordinates
+        id: plan
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
+        shell: bash
         run: |
-          project_version=$(grep '^PROJECT_VERSION=' \
-            gradle.properties | cut -d= -f2-)
-          expected="v${project_version}"
-          actual="$RELEASE_TAG"
-          if [ "$actual" != "$expected" ]; then
-            echo "::error::Toolkit release tag must be $expected."
-            echo "Runtime releases use runtime-v<RUNTIME_VERSION>."
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo '::error::Maven releases require a repository SemVer tag.'
             exit 1
           fi
+          commit=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+          if [[ "$commit" != "$(git rev-parse HEAD)" ]] ||
+             ! git rev-list --first-parent origin/main | grep -Fx "$commit" >/dev/null; then
+            echo '::error::Release tag must identify the event commit on the first-parent history of main.'
+            exit 1
+          fi
+          python3 -B -m unittest discover -s scripts -p 'test_maven_release_*.py'
+          plan="$RUNNER_TEMP/maven-release-plan.json"
+          python3 -B scripts/maven_release_plan.py "$RELEASE_TAG" > "$plan"
+          # This guard is strict on every plan attempt. Only a successful strict
+          # plan can unlock a later rerun of the already-started publish job.
+          if [[ "$(jq -c '.selected | length > 0' "$plan")" == 'true' ]]; then
+            python3 -B scripts/maven_release_preflight.py "$plan" >/dev/null
+          fi
+          printf '```json\n' >> "$GITHUB_STEP_SUMMARY"
+          jq . "$plan" >> "$GITHUB_STEP_SUMMARY"
+          printf '```\n' >> "$GITHUB_STEP_SUMMARY"
+          echo "release-plan=$(jq -ce . "$plan")" >> "$GITHUB_OUTPUT"
+          echo "has-publications=$(jq -c '.selected | length > 0' "$plan")" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
 
-      - name: Publish toolkit artifacts to Maven Central
-        run: ./gradlew publishToMavenCentral --no-configuration-cache
+  publish:
+    needs: plan
+    if: ${{ needs.plan.outputs.has-publications == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - name: Reconcile the selected coordinates before any upload
+        id: prepare
+        env:
+          RELEASE_PLAN: ${{ needs.plan.outputs.release-plan }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        shell: bash
+        run: |
+          plan="$RUNNER_TEMP/maven-release-plan.json"
+          printf '%s\n' "$RELEASE_PLAN" > "$plan"
+          retry=()
+          if (( RUN_ATTEMPT > 1 )); then
+            retry+=(--retry)
+          fi
+          pending=$(python3 -B scripts/maven_release_preflight.py "$plan" "${retry[@]}")
+          jq -r '.[]' <<< "$pending" > "$RUNNER_TEMP/maven-modules"
+          jq -r '.versions | to_entries[] | "-PreleaseVersion.\(.key)=\(.value)"' "$plan" > "$RUNNER_TEMP/maven-version-args"
+          if [[ -s "$RUNNER_TEMP/maven-modules" ]]; then
+            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v4
+        if: ${{ steps.prepare.outputs.needed == 'true' }}
+        with:
+          distribution: zulu
+          java-version: '17'
+      - uses: android-actions/setup-android@v4.0.4
+        if: ${{ steps.prepare.outputs.needed == 'true' }}
+        with:
+          packages: 'platforms;android-36 build-tools;36.0.0'
+      - name: Verify runtime tests and binary compatibility
+        if: ${{ steps.prepare.outputs.needed == 'true' }}
+        shell: bash
+        run: |
+          if grep -Eq '^runtime(-|$)' "$RUNNER_TEMP/maven-modules"; then
+            mapfile -t versions < "$RUNNER_TEMP/maven-version-args"
+            ./gradlew "${versions[@]}" --no-daemon \
+              :runtime:jvmTest :runtime:jsTest :runtime:linuxX64Test \
+              :runtime-test:jvmTest :runtime-test:jsTest :runtime-test:linuxX64Test \
+              :runtime-test-junit4:test :runtime-tracing:jvmTest \
+              :runtime:apiCheck :runtime-test:apiCheck :runtime-test-junit4:apiCheck :runtime-tracing:apiCheck
+          fi
+      - name: Verify the selected publication graph without uploads
+        if: ${{ steps.prepare.outputs.needed == 'true' }}
+        # Lint registers the raw Maven repository only when both values exist.
+        # The graph-only run must not receive the real Central credentials.
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: dry-run
+          ORG_GRADLE_PROJECT_mavenCentralPassword: dry-run
+        shell: bash
+        run: |
+          mapfile -t versions < "$RUNNER_TEMP/maven-version-args"
+          tasks=()
+          while read -r module; do
+            case "$module" in
+              detekt-rules) tasks+=(':detekt-legacy:detekt-rules:publishToMavenCentral') ;;
+              lint-rules) tasks+=(':lint-rules:publishMavenPublicationToMavenCentralRepository') ;;
+              *) tasks+=(":$module:publishToMavenCentral") ;;
+            esac
+          done < "$RUNNER_TEMP/maven-modules"
+          ./gradlew "${versions[@]}" --no-configuration-cache --dry-run "${tasks[@]}"
+      - name: Publish selected modules to Central
+        if: ${{ steps.prepare.outputs.needed == 'true' }}
+        shell: bash
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_KEY_ID }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_KEY_CONTENTS }}
+        run: |
+          : "${ORG_GRADLE_PROJECT_mavenCentralUsername:?Missing Central username}"
+          : "${ORG_GRADLE_PROJECT_mavenCentralPassword:?Missing Central password}"
+          : "${ORG_GRADLE_PROJECT_signingInMemoryKeyId:?Missing signing key ID}"
+          : "${ORG_GRADLE_PROJECT_signingInMemoryKeyPassword:?Missing signing password}"
+          : "${ORG_GRADLE_PROJECT_signingInMemoryKey:?Missing signing key}"
+          mapfile -t versions < "$RUNNER_TEMP/maven-version-args"
+          while read -r module; do
+            case "$module" in
+              detekt-rules) task=':detekt-legacy:detekt-rules:publishToMavenCentral' ;;
+              lint-rules) task=':lint-rules:publishMavenPublicationToMavenCentralRepository' ;;
+              *) task=":$module:publishToMavenCentral" ;;
+            esac
+            # Separate deployments keep KMP targets together and bound file counts.
+            ./gradlew "${versions[@]}" --no-configuration-cache "$task"
+            if [[ "$module" == 'lint-rules' ]]; then
+              token=$(printf '%s:%s' "$ORG_GRADLE_PROJECT_mavenCentralUsername" \
+                "$ORG_GRADLE_PROJECT_mavenCentralPassword" | base64 -w0)
+              echo "::add-mask::$token"
+              curl --silent --show-error --fail-with-body --max-time 120 --request POST \
+                --header "Authorization: Bearer $token" \
+                'https://ossrh-staging-api.central.sonatype.com/manual/upload/defaultRepository/io.github.santimattius?publishing_type=automatic'
+            fi
+          done < "$RUNNER_TEMP/maven-modules"
