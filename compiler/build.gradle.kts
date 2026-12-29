@@ -79,10 +79,10 @@ tasks.test {
         ":annotations:publishToMavenLocal"
     )
 
-    systemProperty("structuredCoroutines.version", project.version.toString())
+    systemProperty("structuredCoroutines.version", project(":gradle-plugin").version.toString())
     systemProperty(
         "structuredCoroutines.annotationsVersion",
-        project.findProperty("ANNOTATIONS_VERSION")?.toString() ?: project.version.toString(),
+        project(":annotations").version.toString(),
     )
     systemProperty("structuredCoroutines.rootDir", project.rootProject.projectDir.absolutePath)
     systemProperty("kotlinVersion", libs.versions.kotlin.get())

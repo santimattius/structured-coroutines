@@ -4,7 +4,8 @@ plugins {
 }
 
 // Independent release train: see ANNOTATIONS_VERSION in gradle.properties.
-version = project.findProperty("ANNOTATIONS_VERSION")?.toString() ?: "1.2.2"
+version = project.findProperty("releaseVersion.annotations")?.toString()
+    ?: project.findProperty("ANNOTATIONS_VERSION")?.toString() ?: "1.2.2"
 
 kotlin {
     // JVM target

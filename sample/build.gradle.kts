@@ -13,7 +13,7 @@ kotlin {
     compilerOptions {
         // Enable the structured coroutines compiler plugin
         freeCompilerArgs.addAll(
-            "-Xplugin=${project(":compiler").layout.buildDirectory.get().asFile}/libs/compiler-${project.version}.jar"
+            "-Xplugin=${project(":compiler").layout.buildDirectory.get().asFile}/libs/compiler-${project(":compiler").version}.jar"
         )
     }
 }

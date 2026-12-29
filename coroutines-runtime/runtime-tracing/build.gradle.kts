@@ -7,7 +7,8 @@ plugins {
 // :runtime-tracing is a separate artifact so :runtime consumers never get androidx.tracing
 // transitively. It versions on the same line as :runtime (RUNTIME_VERSION); allprojects {} in the
 // root build.gradle.kts runs before this script.
-version = project.findProperty("RUNTIME_VERSION")?.toString() ?: "0.1.0"
+version = project.findProperty("releaseVersion.runtime-tracing")?.toString()
+    ?: project.findProperty("RUNTIME_VERSION")?.toString() ?: "0.1.0"
 
 kotlin {
     explicitApi()

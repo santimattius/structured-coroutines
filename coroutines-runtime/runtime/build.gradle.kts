@@ -8,7 +8,8 @@ plugins {
 // :runtime versions independently on its own 0.x line, decoupled from the toolkit's
 // PROJECT_VERSION. allprojects {} in the root build.gradle.kts runs before this script,
 // so a plain assignment here cleanly wins with no ordering hack.
-version = project.findProperty("RUNTIME_VERSION")?.toString() ?: "0.1.0"
+version = project.findProperty("releaseVersion.runtime")?.toString()
+    ?: project.findProperty("RUNTIME_VERSION")?.toString() ?: "0.1.0"
 
 kotlin {
     explicitApi()
