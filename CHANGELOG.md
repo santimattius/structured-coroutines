@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-Planned toolkit release: **2.0.0**. The Kotlin 2.4.21 minimum for the compiler plugin is a breaking change. Annotations, runtime, and the IntelliJ plugin keep their own versions.
+Planned toolkit release: **2.0.0**. The Kotlin 2.4.21 minimum for the compiler plugin is a breaking change. All Maven modules align at `2.0.0`; the IntelliJ plugin keeps its independent version.
 
 ### Changed
 
@@ -26,8 +26,7 @@ Planned toolkit release: **2.0.0**. The Kotlin 2.4.21 minimum for the compiler p
 
 ### Changed
 
-- Runtime family version bumped to `0.2.0` (minor, because dropping targets is a breaking change on the `0.x` line) (`RUNTIME_VERSION`); install snippets in the runtime READMEs now use it.
-- **Maven Central file count**: `structured-coroutines-annotations` now has its own release train (`ANNOTATIONS_VERSION`, `annotations-v<version>` tag, `publishAnnotationsToMavenCentral`) and is no longer re-published by every toolkit release.
+- **Maven Central releases**: Stable releases and prereleases publish and version only changed Maven release units unless the repository major increases. The four runtime artifacts share one version and release together. Each KMP artifact stays together with its targets in a separate deployment to stay under Central's file-count limit. See the [Maven release guide](docs/maven-releases.md).
 - **Breaking (runtime family)**: `:runtime` and `:runtime-test` no longer publish the `watchos*`, `tvos*` and `wasmWasi` targets, which cuts ~170 published files per module per release.
 - `:runtime` family now publishes an empty javadoc jar per target instead of the full Dokka HTML (~1.3 MB x ~18 targets), cutting the runtime release from ~31 MB to ~5 MB. The API reference on GitHub Pages is unchanged.
 
@@ -42,13 +41,6 @@ Planned toolkit release: **2.0.0**. The Kotlin 2.4.21 minimum for the compiler p
 - **`:runtime-tracing-jvm` is now `:runtime-tracing`**, a Kotlin Multiplatform module (JVM + Android) published as `io.github.santimattius:structured-coroutines-runtime-tracing`. `PerfettoTraceSink` now also works on Android with an `androidx.tracing` `Tracer`, adding slice arguments (`queue_delay_ns`, `span_name`, ...) and span flows that `AndroidTraceSink` cannot express (#170). Migration from `0.1.0-ALPHA01`: replace the `...-tracing-jvm` artifact with `...-tracing`; the package and API are unchanged. Verified on an Android 15 emulator by an instrumented test.
 
 - The runtime modules moved under a single `coroutines-runtime/` directory (`coroutines-runtime/runtime`, `runtime-test`, `runtime-tracing`, `runtime-benchmark`) with a new family README. Gradle project paths (`:runtime`, `:runtime-test`, ...), Maven coordinates and API dumps are unchanged; no behavior change.
-
-- Runtime artifacts now have an independent release train. The ordinary
-  `publishToMavenCentral` task publishes only `PROJECT_VERSION` toolkit artifacts;
-  `:runtime`, `:runtime-test`, and `:runtime-tracing` publish together through
-  `publishRuntimeToMavenCentral` with their shared `RUNTIME_VERSION`. Runtime releases
-  require a `runtime-v<RUNTIME_VERSION>` tag that is validated before tests, ABI checks,
-  publication-graph verification, or credential use.
 
 ---
 
