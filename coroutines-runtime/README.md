@@ -169,12 +169,13 @@ each module's `api/` directory (`runtime/api/jvm/runtime.api` plus `runtime.klib
 
 ## Versioning and publishing
 
-- `runtime`, `runtime-test` and `runtime-tracing` always share `RUNTIME_VERSION`
-  (`gradle.properties`), independent of the toolkit's `PROJECT_VERSION`.
-- They are published together from a `runtime-v<RUNTIME_VERSION>` release tag by the
-  `publish-runtime` workflow, which validates the tag, runs tests and `apiCheck`, then publishes.
-- The ordinary `publishToMavenCentral` task publishes only toolkit artifacts. `runtime-benchmark` is
-  never published.
+- `runtime`, `runtime-test`, `runtime-test-junit4`, and `runtime-tracing` share one
+  Maven version. A shipped change in any member publishes all four at the highest
+  SemVer bump required by the family, including for prereleases. The release
+  workflow runs the runtime tests and `apiCheck` before uploading them.
+- `RUNTIME_VERSION` still supplies the default version for local builds. See the
+  [Maven release guide](../docs/maven-releases.md) for CI publication.
+- `runtime-benchmark` is never published.
 - Moving the directories did not change project paths, coordinates or API dumps.
 
 ## Module READMEs
