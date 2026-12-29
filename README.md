@@ -123,23 +123,11 @@ Per-module rule lists and configuration examples: [detekt-rules](detekt-rules/RE
 
 The published installation examples below still use `1.2.2`. Build the planned toolkit `2.0.0` from source to try it.
 
-The toolkit artifacts use `PROJECT_VERSION` and are released from a `v<PROJECT_VERSION>`
-tag. The runtime family is independent: `structured-coroutines-runtime`,
-`structured-coroutines-runtime-test`, and `structured-coroutines-runtime-tracing`
-always share `RUNTIME_VERSION` and are released only from a
-`runtime-v<RUNTIME_VERSION>` tag. A release workflow validates the tag against the
-version in `gradle.properties` before it runs publication, so published Maven Central
-coordinates cannot be selected by a mismatched tag.
-
-Annotations (`structured-coroutines-annotations`) also have their own train, `ANNOTATIONS_VERSION`,
-released from an `annotations-v<ANNOTATIONS_VERSION>` tag (`./gradlew publishAnnotationsToMavenCentral`).
-Toolkit releases no longer re-upload them, which keeps each release under Maven Central's file-count
-limit. Bump `ANNOTATIONS_VERSION` only when the annotations change, and keep `sample-severity`'s
-`annotationsVersion` in sync.
-
-Release the runtime family with `gh release create runtime-v<RUNTIME_VERSION> --prerelease`
-(alphas use a `-ALPHAnn` suffix). Maven Central versions are immutable, so verify with
-`./gradlew publishRuntimeToMavenCentral --dry-run` first.
+GitHub releases with a `vMAJOR.MINOR.PATCH` tag publish changed Maven release units.
+The four runtime artifacts form one unit and share a version; other modules version
+independently. A repository major publishes all nine artifacts at the repository
+version. Prereleases use the same workflow. See the
+[Maven release guide](docs/maven-releases.md) for the dry run and recovery steps.
 
 ### Compiler Plugin
 

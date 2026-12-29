@@ -33,6 +33,7 @@ tasks.test {
     )
 
     systemProperty("structuredCoroutines.version", project.version.toString())
+    systemProperty("structuredCoroutines.compilerVersion", project(":compiler").version.toString())
     systemProperty("kotlinVersion", libs.versions.kotlin.get())
     systemProperty("coroutinesVersion", libs.versions.kotlinx.coroutines.get())
 }
@@ -61,10 +62,11 @@ val generateVersionProperties = tasks.register("generateVersionProperties") {
     val propsFile = layout.buildDirectory.file("resources/main/structured-coroutines.properties")
     outputs.file(propsFile)
     inputs.property("version", project.version)
+    inputs.property("compilerVersion", project(":compiler").version)
     doFirst {
         propsFile.get().asFile.apply {
             parentFile.mkdirs()
-            writeText("version=${project.version}\n")
+            writeText("version=${project.version}\ncompilerVersion=${project(":compiler").version}\n")
         }
     }
 }
